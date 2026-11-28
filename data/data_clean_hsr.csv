@@ -1942,6 +1942,7 @@ hsr,Default,1,Character Event,2142,1940,2026-11-24 13:11:40,20011,Loop,light_con
 hsr,Default,1,Character Event,2142,1941,2026-11-24 13:11:43,20004,Void,light_cone,3,,8,17,0.0,,False,1795500600000025299,2026-11-24,2026-11,False,False,True
 hsr,Default,1,Character Event,2142,1942,2026-11-24 15:08:38,21047,Shadowed by Night,light_cone,4,9.0,9,18,4.0,Lose,False,1795507800000017899,2026-11-24,2026-11,False,True,False
 hsr,Default,1,Character Event,2142,1943,2026-11-25 10:01:42,20003,Amber,light_cone,3,,1,19,0.0,,False,1795576200000002199,2026-11-25,2026-11,False,False,True
+hsr,Default,1,Character Event,2142,1944,2026-11-27 05:09:11,20016,Mutual Demise,light_cone,3,,2,20,0.0,,False,1795731000000005899,2026-11-27,2026-11,False,False,True
 hsr,Default,1,Collab Character Event,5001,1,2025-07-12 06:05:54,20000,Arrows,light_cone,3,,1,1,0.0,,False,1752275400000034799,2025-07-12,2025-07,False,False,True
 hsr,Default,1,Collab Character Event,5001,2,2025-07-12 06:06:00,21045,After the Charmony Fall,light_cone,4,2.0,2,2,2.0,Win,False,1752275400000035199,2025-07-12,2025-07,False,True,False
 hsr,Default,1,Collab Character Event,5001,3,2025-07-12 06:06:14,20012,Meshing Cogs,light_cone,3,,1,3,0.0,,False,1752275400000037299,2025-07-12,2025-07,False,False,True
@@ -3823,6 +3824,16 @@ hsr,second,4,Character Event,2142,521,2026-11-26 15:22:56,1207,Yukong,character,
 hsr,second,4,Character Event,2142,522,2026-11-26 15:23:01,20015,Multiplication,light_cone,3,,1,58,0.0,,False,1795680600000082912,2026-11-26,2026-11,False,False,True
 hsr,second,4,Character Event,2142,523,2026-11-26 15:23:06,20005,Chorus,light_cone,3,,2,59,0.0,,False,1795680600000084012,2026-11-26,2026-11,False,False,True
 hsr,second,4,Character Event,2142,524,2026-11-26 15:23:11,20004,Void,light_cone,3,,3,60,0.0,,False,1795680600000084112,2026-11-26,2026-11,False,False,True
+hsr,second,4,Character Event,2142,525,2026-11-27 22:45:08,20002,Collapsing Sky,light_cone,3,,4,61,0.0,,False,1795792200000163412,2026-11-27,2026-11,False,False,True
+hsr,second,4,Character Event,2142,526,2026-11-27 22:45:08,20024,Lingering Tear,light_cone,3,,5,62,0.0,,False,1795792200000163512,2026-11-27,2026-11,False,False,True
+hsr,second,4,Character Event,2142,527,2026-11-27 22:45:08,1207,Yukong,character,4,6.0,6,63,2.0,Win,False,1795792200000163612,2026-11-27,2026-11,False,True,False
+hsr,second,4,Character Event,2142,528,2026-11-27 22:45:08,20003,Amber,light_cone,3,,1,64,0.0,,False,1795792200000163712,2026-11-27,2026-11,False,False,True
+hsr,second,4,Character Event,2142,529,2026-11-27 22:45:08,20014,Adversarial,light_cone,3,,2,65,0.0,,False,1795792200000163812,2026-11-27,2026-11,False,False,True
+hsr,second,4,Character Event,2142,530,2026-11-27 22:45:08,20015,Multiplication,light_cone,3,,3,66,0.0,,False,1795792200000163912,2026-11-27,2026-11,False,False,True
+hsr,second,4,Character Event,2142,531,2026-11-27 22:45:08,1205,Blade,character,5,67.0,4,67,4.0,Lose,False,1795792200000164012,2026-11-27,2026-11,True,False,False
+hsr,second,4,Character Event,2142,532,2026-11-27 22:45:08,20019,Mediation,light_cone,3,,5,1,0.0,,False,1795792200000164112,2026-11-27,2026-11,False,False,True
+hsr,second,4,Character Event,2142,533,2026-11-27 22:45:08,20008,Fine Fruit,light_cone,3,,6,2,0.0,,False,1795792200000164212,2026-11-27,2026-11,False,False,True
+hsr,second,4,Character Event,2142,534,2026-11-27 22:45:08,20011,Loop,light_cone,3,,7,3,0.0,,False,1795792200000164312,2026-11-27,2026-11,False,False,True
 hsr,second,4,Collab Character Event,5001,1,2025-08-10 17:13:34,20016,Mutual Demise,light_cone,3,,1,1,0.0,,False,1754820600000045212,2025-08-10,2025-08,False,False,True
 hsr,second,4,Collab Character Event,5001,2,2025-08-10 17:13:34,20003,Amber,light_cone,3,,2,2,0.0,,False,1754820600000045312,2025-08-10,2025-08,False,False,True
 hsr,second,4,Collab Character Event,5001,3,2025-08-10 17:13:34,20017,Pioneering,light_cone,3,,3,3,0.0,,False,1754820600000045412,2025-08-10,2025-08,False,False,True
@@ -4150,3 +4161,9 @@ hsr,second,4,Standard,1001,236,2026-11-26 13:38:48,20016,Mutual Demise,light_con
 hsr,second,4,Standard,1001,237,2026-11-26 14:00:44,20022,Reminiscence,light_cone,3,,5,18,0.0,,False,1795677000000000112,2026-11-26,2026-11,False,False,True
 hsr,second,4,Standard,1001,238,2026-11-26 14:00:50,20022,Reminiscence,light_cone,3,,6,19,0.0,,False,1795677000000000212,2026-11-26,2026-11,False,False,True
 hsr,second,4,Standard,1001,239,2026-11-26 15:22:33,20020,Sagacity,light_cone,3,,7,20,0.0,,False,1795680600000076412,2026-11-26,2026-11,False,False,True
+hsr,second,4,Standard,1001,240,2026-11-27 22:44:08,20014,Adversarial,light_cone,3,,8,21,0.0,,False,1795792200000156612,2026-11-27,2026-11,False,False,True
+hsr,second,4,Standard,1001,241,2026-11-27 22:44:15,21003,Only Silence Remains,light_cone,4,9.0,9,22,0.0,,False,1795792200000158712,2026-11-27,2026-11,False,True,False
+hsr,second,4,Standard,1001,242,2026-11-27 22:44:39,21002,Day One of My New Life,light_cone,4,1.0,1,23,0.0,,False,1795792200000161312,2026-11-27,2026-11,False,True,False
+hsr,second,4,Standard,1001,243,2026-11-27 22:44:43,20007,Darting Arrow,light_cone,3,,1,24,0.0,,False,1795792200000161512,2026-11-27,2026-11,False,False,True
+hsr,second,4,Standard,1001,244,2026-11-27 22:44:47,20021,Shadowburn,light_cone,3,,2,25,0.0,,False,1795792200000161712,2026-11-27,2026-11,False,False,True
+hsr,second,4,Standard,1001,245,2026-11-27 22:49:35,20010,Defense,light_cone,3,,3,26,0.0,,False,1795792200000183512,2026-11-27,2026-11,False,False,True
