@@ -42,7 +42,7 @@ import plotly.io as pio
 import streamlit as st
 from components import block_label, chart_note, badge, kpi_card
 
-from pipeline.luck import compute_luck
+from pipeline.luck import MIN_LUCK_5STAR, compute_luck, rateup_era, rateup_expected
 from analytics.data_loader import load_data as load_normalized_data
 from analytics.metrics import build_summary_stats as metric_summary_stats, current_pity, overall_luck
 from analytics.filters import apply_filters, filter_accounts, filter_banners
@@ -418,7 +418,10 @@ def luck_table(df: pd.DataFrame, cfg: GameConfig) -> pd.DataFrame:
     return compute_luck(d, cfg)
 
 
-def luck_verdict(score: float):
+def luck_verdict(score: float, n5: int = None):
+    """Verdict label + colour. With fewer than MIN_LUCK_5STAR scored 5★ the score is only flagged as a small sample."""
+    if n5 is not None and n5 < MIN_LUCK_5STAR:
+        return f"Sample too small ({n5} 5★)", TEXT_MUTED
     if score > 70:
         return "Very lucky", SUCCESS
     if score > 55:
@@ -429,8 +432,7 @@ def luck_verdict(score: float):
 
 
 def build_summary_stats(df: pd.DataFrame, cfg: GameConfig) -> dict:
-    stats = metric_summary_stats(df, cfg)
-    stats["luck"] = overall_luck(df, cfg)
+    stats = metric_summary_stats(df, cfg)   # includes luck, luck_n5 and luck_small_sample
     return stats
 
 
@@ -460,7 +462,7 @@ def render_key_parameters(cfg: GameConfig, stats: dict):
     cards.append(kpi_card("Avg Pity 5★", avg, "lower = better"))
 
     if stats["win_rate"] is not None:
-        exp = f" · expected {stats['expected']:.0f}%" if stats["expected"] is not None else ""
+        exp = f" · expected {stats['expected']:.1f}%" if stats["expected"] is not None else ""
         color = SUCCESS if stats["expected"] is None or stats["win_rate"] >= stats["expected"] else DANGER
         cards.append(
             kpi_card("5★ Rate-up Win Rate", f"{stats['win_rate']:.0f}%", f"{stats['wins']}W–{stats['losses']}L{exp}", color)
@@ -469,7 +471,7 @@ def render_key_parameters(cfg: GameConfig, stats: dict):
         cards.append(kpi_card("5★ Rate-up Win Rate", "-", "no decisive rate-up outcomes", TEXT_MUTED))
 
     if stats["luck"] is not None:
-        label, color = luck_verdict(stats["luck"])
+        label, color = luck_verdict(stats["luck"], stats.get("luck_n5"))
         cards.append(kpi_card("Luck Score", f"{stats['luck']:.0f}", label, color))
     else:
         cards.append(kpi_card("Luck Score", "-", "needs 5★ data", TEXT_MUTED))
@@ -1054,9 +1056,9 @@ def insight_rolling_efficiency(df, cfg, k):
     if five.empty:
         st.warning("No 5★ pulls in the current selection.")
         return
-    window = st.slider("Window (number of 5★)", 2, 10, 5, key=f"{k}_rolling_window")
+    window = st.slider("Window (number of 5★)", 2, 20, 10, key=f"{k}_rolling_window")
     fig = go.Figure()
-    latest, short = [], []
+    latest, short, bands, ongoing = [], [], [], []
     for banner in banners_in(cfg, five):
         s = five[five["banner_type"].astype(str) == banner]
         color = banner_color(cfg, banner)
@@ -1078,29 +1080,75 @@ def insight_rolling_efficiency(df, cfg, k):
             short.append(f"{banner} ({len(s)} 5★)")
         exp_rate = expected_rate_5(cfg, banner)
         if exp_rate:
-            fig.add_hline(y=100 / exp_rate, line_dash="dot", line_color=color, opacity=0.55)
+            e = 100 / exp_rate
+            fig.add_hline(y=e, line_dash="dot", line_color=color, opacity=0.55)
+            # normal-variance band of a mean of `window` pities: E ± 2·SD/√window, SD = SD of this account's 5★ pity
+            sd = float(s["pity"].std(ddof=1)) if len(s) >= 2 else float("nan")
+            if enough and np.isfinite(sd) and sd > 0:
+                half = 2 * sd / np.sqrt(window)
+                fig.add_hrect(y0=max(e - half, 1), y1=e + half, fillcolor=color, opacity=0.10, line_width=0)
+                bands.append(f"{banner} {max(e - half, 1):.0f}–{e + half:.0f}")
+        # pity of the streak still running (no 5★ yet): shown apart, it is not part of the average
+        cur = current_pity(df[df["banner_type"].astype(str) == banner], banner, 5)
+        if isinstance(cur, int) and cur > 0:
+            last_dt = df.loc[df["banner_type"].astype(str) == banner, "datetime"].max()
+            fig.add_trace(go.Scatter(
+                x=[last_dt], y=[cur], mode="markers", name=f"{banner} (current streak)", legendgroup=banner,
+                marker=dict(color=color, size=12, symbol="circle-open", line=dict(width=2.5)),
+                hovertemplate=f"{banner}<br>Current streak: %{{y}} pulls without a 5★<extra></extra>",
+            ))
+            ongoing.append(f"{banner} {cur}")
     apply_layout(fig, f"Rolling average pulls per 5★ (window {window})", "Date of the 5★", "Pulls per 5★",
                  height=420, legend=True, hovermode="closest")
     show(fig, k, "rolling")
     txt = f"Latest rolling average: {' · '.join(latest)}. " if latest else ""
     if short:
         txt += f"Not enough 5★ for a window of {window}: {', '.join(short)}. "
+    if bands:
+        txt += f"Normal range (shaded, ±2 SE): {' · '.join(bands)}. "
+    if ongoing:
+        txt += f"Current streak (open circle, not in the average): {' · '.join(ongoing)}. "
     chart_note(txt + "Dots = pity of each 5★, line = moving average, dotted line = expected pulls per 5★ "
-               "(1 ÷ official consolidated rate). A line sinking below its dotted line means your recent pulls are efficient.")
+               "(1 ÷ consolidated rate). The shaded band is expected ± 2·SD/√window, with SD taken from your own 5★ pity "
+               "on that banner: a line inside the band is normal variance, only a line outside it is notably lucky or unlucky.")
     data_details(five[["account", "banner_type", "datetime", "item_name", "pity"]].astype({"banner_type": str}))
 
 
-def _winrate_rows(df, cfg):
-    """Decisive (Win/Lose) outcomes per banner+rarity with the official baseline for 5★ rows."""
-    d = df[df["win_50_50"].isin(["Win", "Lose"])].copy()
+def _with_era(df, cfg):
+    """Adds `era` (rate-up rule period of 5★ rows, e.g. Genshin Character before 5.0 / Radiance; "" otherwise)
+    and `expected_rateup` (% per 5★ row, from banner + date)."""
+    d = df.copy()
     d["banner_type"] = d["banner_type"].astype(object)
-    rows = (d.groupby(["banner_type", "rarity"])["win_50_50"]
-            .agg(n="size", win_rate=lambda s: (s == "Win").mean() * 100).reset_index())
-    rows["baseline"] = [cfg.rateup_chance.get(b) if r == 5 else None for b, r in zip(rows["banner_type"], rows["rarity"])]
+    is5 = d["rarity"] == 5
+    d["era"] = rateup_era(d, cfg).where(is5, "")
+    d["expected_rateup"] = rateup_expected(d, cfg).where(is5)
+    return d
+
+
+def _winrate_rows(df, cfg, five_only: bool = False):
+    """Decisive (Win/Lose) outcomes per banner+rarity(+era for 5★) with the expected baseline for 5★ rows."""
+    d = df[df["win_50_50"].isin(["Win", "Lose"])]
+    if five_only:
+        d = d[d["rarity"] == 5]
+    d = _with_era(d, cfg)
+    rows = (d.groupby(["banner_type", "rarity", "era"])
+            .agg(n=("win_50_50", "size"), win_rate=("win_50_50", lambda s: (s == "Win").mean() * 100),
+                 baseline=("expected_rateup", "mean")).reset_index())
     rows["_o"] = rows["banner_type"].map(lambda b: order_banners(cfg, [b, *cfg.banner_order]).index(b))
-    rows = rows.sort_values(["_o", "rarity"], ascending=[True, False]).drop(columns="_o").reset_index(drop=True)
-    rows["label"] = [f"{b}<br>{int(r)}★" for b, r in zip(rows["banner_type"], rows["rarity"])]
+    rows["_e"] = ~rows["era"].str.startswith("before")   # older rules first
+    rows = rows.sort_values(["_o", "rarity", "_e", "era"], ascending=[True, False, True, True]).drop(columns=["_o", "_e"])
+    rows = rows.reset_index(drop=True)
+    rows["label"] = [f"{b}<br>{int(r)}★" + (f" · {e}" if e else "")
+                     for b, r, e in zip(rows["banner_type"], rows["rarity"], rows["era"])]
     return rows
+
+
+def _era_note(rows) -> str:
+    """Explains the era split when the rows contain one."""
+    if not (rows["era"] != "").any():
+        return ""
+    return ("Genshin Character 5★ is split at version 5.0 (2024-08-28): before = 50%, "
+            "Radiance (5.0+) = 55.17% long-run (community model, not official). ")
 
 
 def insight_win_lose(df, cfg, k):
@@ -1133,11 +1181,11 @@ def insight_win_lose(df, cfg, k):
                              name="Win rate"))
         base = wr.dropna(subset=["baseline"])
         if len(base):
-            fig.add_trace(tick_marker("Official 5★ rate-up chance", "line-ew", 38, x=base["label"], y=base["baseline"]))
+            fig.add_trace(tick_marker("Expected 5★ rate-up chance", "line-ew", 38, x=base["label"], y=base["baseline"]))
         apply_layout(fig, "Rate-up Win Rate (Win vs Lose)", "Banner & rarity", "Win rate (%)", yaxis_range=[0, 115], legend=True)
         show(fig, k, "wl_rate")
-        chart_note(f"The marker is the official 5★ rate-up chance of each banner. Faded bars have fewer than {LOW_SAMPLE} outcomes, "
-                   "so treat them as anecdotes. 4★ rows have no official baseline here.")
+        chart_note(f"The marker is the expected 5★ rate-up chance. {_era_note(wr)}Faded bars have fewer than {LOW_SAMPLE} outcomes, "
+                   "so treat them as anecdotes. 4★ rows have no baseline here.")
     data_details(summary.astype({"banner_type": str}))
 
 
@@ -1183,7 +1231,9 @@ def insight_banner_performance(df, cfg, k):
     dec["banner_type"] = dec["banner_type"].astype(str)
     wr = dec.groupby("banner_type")["win_50_50"].agg(n="size", win_rate_5star_pct=lambda s: (s == "Win").mean() * 100).reset_index()
     perf = perf.merge(wr, on="banner_type", how="left")
-    perf["baseline_pct"] = pd.to_numeric(perf["banner_type"].map(cfg.rateup_chance), errors="coerce")
+    # expected = mean of the per-pull expected chance (banner + date), so a banner that spans eras is judged fairly
+    base_pct = _with_era(dec, cfg).groupby("banner_type")["expected_rateup"].mean().rename("baseline_pct")
+    perf = perf.merge(base_pct, on="banner_type", how="left")
     colors = [banner_color(cfg, b) for b in perf["banner_type"]]
 
     def hbar(x, title, text, xtitle):
@@ -1219,21 +1269,32 @@ def insight_banner_performance(df, cfg, k):
         else:
             chart_note(f"Mean pity of the 5★ obtained (unfinished streak excluded). Marker = expected pulls per 5★. Ranking needs at least {MIN_5STAR_COMPARE} 5★ on two banners.")
     with col3:
-        vals = perf["win_rate_5star_pct"]
-        fig = hbar(vals.fillna(0), "5★ Rate-up Win Rate",
-                   [f"{v:.0f}% (n={int(n)})" if pd.notna(v) else "N/A" for v, n in zip(vals, perf["n"].fillna(0))], "Win rate (%)")
-        base = perf.dropna(subset=["baseline_pct"])
-        if len(base):
-            fig.add_trace(tick_marker("Official rate-up chance", y=base["banner_type"], x=base["baseline_pct"]))
-        fig.update_xaxes(range=[0, 125])
-        fig.update_layout(showlegend=False)
-        show(fig, k, "banner_wr")
-        chart_note("Marker = official 5★ rate-up chance. Banners without a rate-up mechanic (Standard, Beginners) show N/A.")
+        wr5 = _winrate_rows(df, cfg, five_only=True)
+        if wr5.empty:
+            st.info("No decisive 5★ rate-up outcomes in the current selection.")
+        else:
+            ylab = [lab.replace("<br>5★", "").replace(" · ", "<br>") for lab in wr5["label"]]
+            fig = go.Figure(go.Bar(y=ylab, x=wr5["win_rate"], orientation="h",
+                                   marker_color=[banner_color(cfg, b) for b in wr5["banner_type"]],
+                                   marker_opacity=[0.4 if n < LOW_SAMPLE else 1 for n in wr5["n"]],
+                                   text=[f"{v:.0f}% (n={int(n)})" for v, n in zip(wr5["win_rate"], wr5["n"])],
+                                   textposition="outside"))
+            apply_layout(fig, "5★ Rate-up Win Rate", "Win rate (%)", None, height=340)
+            fig.update_yaxes(autorange="reversed")
+            base = wr5.dropna(subset=["baseline"])
+            if len(base):
+                fig.add_trace(tick_marker("Expected rate-up chance",
+                                          y=[ylab[i] for i in base.index], x=base["baseline"]))
+            fig.update_xaxes(range=[0, 125])
+            fig.update_layout(showlegend=False)
+            show(fig, k, "banner_wr")
+            chart_note(f"Marker = expected 5★ rate-up chance. {_era_note(wr5)}"
+                       "Banners without a rate-up mechanic (Standard, Beginners) are not shown.")
     data_details(perf)
 
 
 def insight_luck_score(df, cfg, k):
-    section_header("Luck Score", "Pity efficiency and rate-up win luck, scored against official rates")
+    section_header("Luck Score", "Pity efficiency and rate-up win luck, scored against expected rates")
     if not df["is_5star"].any():
         st.warning("No 5★ pulls in the current selection. Luck Score cannot be calculated.")
         return
@@ -1253,16 +1314,30 @@ def insight_luck_score(df, cfg, k):
         ranked = luck.dropna(subset=["luck_score"])
         if len(ranked):
             lead = ranked.iloc[0]
+            small = luck.loc[luck["small_sample"], "account"].astype(str).tolist()
             chart_note(f"Highest score: <b>{html.escape(str(lead['account']))}</b> ({lead['luck_score']:.1f}). "
-                       "50 means exactly as expected, above 50 is luckier than the official rates predict.")
+                       "50 means exactly as expected, above 50 is luckier than the expected rates predict. "
+                       + (f"Fewer than {MIN_LUCK_5STAR} scored 5★, so the score is mostly noise: "
+                          f"{html.escape(', '.join(small))}." if small else ""))
     with col2:
-        rates = ", ".join(f"{b} {v}%" for b, v in cfg.rateup_chance.items())
+        eras = getattr(cfg, "rateup_eras", None) or {}
+        parts = []
+        for b, v in cfg.rateup_chance.items():
+            if b in eras:
+                periods = sorted(eras[b])
+                txt = f"{b} {v}% before {periods[0][0]}" + "".join(f", {pct:g}% from {start} ({lab})" for start, pct, lab in periods)
+                parts.append(txt)
+            else:
+                parts.append(f"{b} {v}%")
+        rates = "; ".join(parts) + (" (each pull judged by the rule of its own date; 55.17% is a community model, not official)"
+                                    if eras else "")
         html_md(f"""
             <div class="gx-card">
                 <div class="gx-card-title">How the score works</div>
                 <p style="color:{TEXT_SECONDARY}; font-size:0.88em; line-height:1.7; margin:0;">
                     <b style="color:{TEXT_PRIMARY}">60% Pity efficiency</b>: 100 for a 5★ on pull 1, 50 at the banner's expected pity (1 ÷ consolidated rate), falling linearly with pity, averaged over all 5★. Banners without an expected rate (e.g. Beginners) are not scored.<br>
                     <b style="color:{TEXT_PRIMARY}">40% Rate-up win luck</b>: 0 with no wins, 50 at the expected win rate, 100 with every 5★ rate-up won (5★ only).<br>
+                    <b style="color:{TEXT_PRIMARY}">Sample size</b>: with fewer than {MIN_LUCK_5STAR} scored 5★ the verdict reads "Sample too small" (columns n_5star, n_decisive).<br>
                     <b style="color:{TEXT_PRIMARY}">Expected rates</b>: {rates}.
                 </p>
                 <div class="gx-card-divider"></div>

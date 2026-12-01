@@ -22,8 +22,10 @@ Luck Score (identical for both games; implemented in luck.py, 50 = exactly as ex
                  E = 100 / consolidated 5* rate of the banner (expected_rate_5 in config.py);
                  banners without an expected rate (Beginners) are not scored
     win_luck   = 0 with no wins, 50 at the expected rate-up win rate, 100 with all wins;
-                 the expected rate is the official rate-up chance of the banner of each pull
-                 (e.g. Character 50%, Weapon/Light Cone 75%)
+                 the expected rate is taken per pull from the banner AND the pull date
+                 (luck.rateup_expected): Genshin Character 50% before 5.0 (2024-08-28) and
+                 55.17% from 5.0 (Capturing Radiance, community model); Weapon/Light Cone 75%.
+                 Win-rate charts show Genshin Character 5* before/after 5.0 as separate rows.
     luck_score = 0.6 * pity_luck + 0.4 * win_luck   (re-weighted if one is missing)
 """
 
@@ -43,11 +45,11 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
 if __package__:  # imported as part of the package (dashboard.py, python -m pipeline) ...
-    from .config import GAMES, OUTPUT_DIR, GameConfig, default_clean_csv
-    from .luck import compute_luck
+    from .config import GAMES, OUTPUT_DIR, RADIANCE_LAUNCH, RADIANCE_P_WIN, GameConfig, default_clean_csv
+    from .luck import compute_luck, rateup_era, rateup_expected
 else:  # ... or run as a script from pipeline/
-    from config import GAMES, OUTPUT_DIR, GameConfig, default_clean_csv
-    from luck import compute_luck
+    from config import GAMES, OUTPUT_DIR, RADIANCE_LAUNCH, RADIANCE_P_WIN, GameConfig, default_clean_csv
+    from luck import compute_luck, rateup_era, rateup_expected
 
 # ---------------------------------------------------------------------------
 # Design tokens
@@ -176,9 +178,17 @@ def label_v(ax, bars, values, fmt="{:,.0f}", pad=3):
                     fontsize=8.5, color=INK)
 
 
-def row_label(banner: str, rarity) -> str:
+def row_label(banner: str, rarity, era: str = "") -> str:
     # int(): rarity is 5.0 (float) when the CSV has rows without a rarity mapping
-    return f"{banner}  \u00b7  {int(rarity)}\u2605"
+    return f"{banner}  \u00b7  {int(rarity)}\u2605" + (f"\n{era}" if era else "")
+
+
+def add_era(df: pd.DataFrame, cfg: GameConfig) -> pd.DataFrame:
+    """Adds `era` (rate-up rule period, 5* rows only, "" otherwise) and `expected_rateup` (% per row)."""
+    d = df.copy()
+    d["era"] = rateup_era(d, cfg).where(d["rarity"] == 5, "")
+    d["expected_rateup"] = rateup_expected(d, cfg).where(d["rarity"] == 5)
+    return d
 
 
 # ---------------------------------------------------------------------------
@@ -368,31 +378,33 @@ def insight_win_lose(df, outdir, ctx):
     print("\n[4] Win/Lose 50-50")
     cfg = ctx.cfg
 
-    rate_df = df[df["win_50_50"].notna()].copy()
-    summary = rate_df.groupby(["banner_type", "rarity", "win_50_50"]).size().reset_index(name="count")
+    # 5* rows of a banner whose rate-up rule changed (Genshin Character: Radiance from 5.0) are split by era
+    rate_df = add_era(df[df["win_50_50"].notna()], cfg)
+    summary = rate_df.groupby(["banner_type", "rarity", "era", "win_50_50"]).size().reset_index(name="count")
     save_csv(summary, outdir / "04_win_lose_50_50.csv")
 
     # win rate = Win / (Win + Lose); Guaranteed is excluded from the rate calculation
     decisive = rate_df[rate_df["win_50_50"].isin(["Win", "Lose"])].copy()
     decisive["is_win"] = (decisive["win_50_50"] == "Win").astype(float)
     win_rate = (
-        decisive.groupby(["banner_type", "rarity"])
-        .agg(n_decisive=("is_win", "size"), win_rate_pct=("is_win", lambda s: s.mean() * 100))
+        decisive.groupby(["banner_type", "rarity", "era"])
+        .agg(n_decisive=("is_win", "size"), win_rate_pct=("is_win", lambda s: s.mean() * 100),
+             baseline_pct=("expected_rateup", "mean"))
         .reset_index()
     )
-    win_rate["baseline_pct"] = [cfg.rateup_chance.get(b) if r == 5 else None
-                                for b, r in zip(win_rate["banner_type"], win_rate["rarity"])]
     save_csv(win_rate, outdir / "04_win_rate_summary.csv")
 
     if summary.empty:
         print("  [skip] No Win/Lose data found, skipping 50-50 chart.")
         return summary
 
-    keys = sorted(set(zip(summary["banner_type"], summary["rarity"])), key=lambda k: (banner_index(cfg, k[0]), -k[1]))
-    counts = summary.pivot_table(index=["banner_type", "rarity"], columns="win_50_50", values="count", fill_value=0)
-    wr = {(r.banner_type, r.rarity): r for r in win_rate.itertuples()}
+    # "before ..." sorts ahead of the era labels, so older rules come first
+    keys = sorted(set(zip(summary["banner_type"], summary["rarity"], summary["era"])),
+                  key=lambda k: (banner_index(cfg, k[0]), -k[1], not k[2].startswith("before"), k[2]))
+    counts = summary.pivot_table(index=["banner_type", "rarity", "era"], columns="win_50_50", values="count", fill_value=0)
+    wr = {(r.banner_type, r.rarity, r.era): r for r in win_rate.itertuples()}
 
-    fig, axes = plt.subplots(1, 2, figsize=(13, 0.62 * len(keys) + 2.6), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(13, 0.72 * len(keys) + 2.6), sharey=True)
     y = np.arange(len(keys))
 
     # Left: composition (% of 4*/5* pulls) of Win / Lose / Guaranteed
@@ -412,7 +424,7 @@ def insight_win_lose(df, outdir, ctx):
         ax.text(101.5, yi, f"n={int(t)}", va="center", ha="left", fontsize=8.5, color=MUTED, clip_on=False)
     ax.set_xlim(0, 100)
     ax.set_yticks(y)
-    ax.set_yticklabels([row_label(b, r) for b, r in keys])
+    ax.set_yticklabels([row_label(b, r, e) for b, r, e in keys])
     ax.invert_yaxis()
     ax.xaxis.set_major_formatter(mticker.PercentFormatter(decimals=0))
     vgrid(ax)
@@ -437,11 +449,15 @@ def insight_win_lose(df, outdir, ctx):
     ax2.xaxis.set_major_formatter(mticker.PercentFormatter(decimals=0))
     vgrid(ax2)
     ax2.set_title("Rate-up Win Rate  (Win vs Lose only)")
-    ax2.legend(handles=[Line2D([0], [0], color=INK, linewidth=2, label="Official 5\u2605 rate-up chance"),
+    ax2.legend(handles=[Line2D([0], [0], color=INK, linewidth=2, label="Expected 5\u2605 rate-up chance"),
                         Patch(facecolor=OUTCOME_COLORS["Win"], alpha=0.4, label=f"Fewer than {LOW_SAMPLE} outcomes")],
                loc="upper center", bbox_to_anchor=(0.5, -0.07), ncol=2)
 
-    finish(fig, outdir / "04_win_lose_50_50.png", ctx, "Win / Lose 50-50")
+    note = None
+    if (win_rate["era"] != "").any():
+        note = ("Genshin Character 5\u2605 split at 5.0 (2024-08-28): before = 50%, Radiance (5.0+) = 55.17% "
+                "(community model, not official)")
+    finish(fig, outdir / "04_win_lose_50_50.png", ctx, "Win / Lose 50-50", note=note)
     return summary
 
 
@@ -516,7 +532,15 @@ def insight_banner_performance(df, outdir, ctx):
         .rename("win_rate_5star_pct").reset_index()
     )
     perf = perf.merge(winrate, on="banner_type", how="left")
-    perf["baseline_5star_pct"] = pd.to_numeric(perf["banner_type"].map(cfg.rateup_chance), errors="coerce")
+    # expected = mean of the per-pull expected chance (banner + date), so a banner that mixes eras is judged fairly
+    base = add_era(dec, cfg).groupby("banner_type")["expected_rateup"].mean().round(2).rename("baseline_5star_pct")
+    perf = perf.merge(base, on="banner_type", how="left")
+    dec_era = add_era(dec, cfg)
+    by_era = (dec_era[dec_era["era"] != ""].groupby(["banner_type", "era"])
+              .agg(n_decisive=("win_50_50", "size"), win_rate_5star_pct=("win_50_50", lambda s: round((s == "Win").mean() * 100, 2)),
+                   expected_pct=("expected_rateup", "mean")).reset_index())
+    if len(by_era):
+        save_csv(by_era, outdir / "06_win_rate_by_era.csv")
     perf["_o"] = perf["banner_type"].map(lambda b: banner_index(cfg, b))
     perf = perf.sort_values("_o").drop(columns="_o").reset_index(drop=True)
     save_csv(perf, outdir / "06_banner_performance.csv")
@@ -570,7 +594,7 @@ def insight_banner_performance(df, outdir, ctx):
     ax.xaxis.set_major_formatter(mticker.PercentFormatter(decimals=0))
     ax.set_title("5\u2605 Rate-up Win Rate")
     vgrid(ax)
-    ax.legend(handles=[Line2D([0], [0], color=INK, linewidth=2, label="Official 5\u2605 rate-up chance")],
+    ax.legend(handles=[Line2D([0], [0], color=INK, linewidth=2, label="Expected 5\u2605 rate-up chance (per-pull average)")],
               loc="upper center", bbox_to_anchor=(0.5, -0.09))
 
     finish(fig, outdir / "06_banner_performance.png", ctx, "Banner Performance")
@@ -606,14 +630,15 @@ def insight_luck_score(df, outdir, ctx):
                 top = max(top, v)
     ax.axhline(50, color=INK, linestyle="--", linewidth=1, label="Neutral = 50")
     ax.set_xticks(x)
-    ax.set_xticklabels(luck["account"])
+    ax.set_xticklabels([f"{a}*" if small else str(a) for a, small in zip(luck["account"], luck["small_sample"])])
     ax.set_ylim(0, top * 1.12)
     ax.set_ylabel("Score  (50 = as expected)")
     ax.set_title("Luck Score per Account")
     ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0))
 
     finish(fig, outdir / "07_luck_score.png", ctx, "Luck Score",
-           note="60% pity efficiency + 40% rate-up win luck  \u00b7  5\u2605 only  \u00b7  win rate compared with each banner's official rate-up chance")
+           note="60% pity efficiency + 40% rate-up win luck  \u00b7  5\u2605 only  \u00b7  win rate vs the expected chance of each pull "
+                "(banner + date; Genshin Character 55.17% from 5.0)  \u00b7  * = fewer than 5 scored 5\u2605")
     return luck
 
 
@@ -630,8 +655,7 @@ def insight_luck_score(df, outdir, ctx):
 # Columns: expected_model_pct = sum of per-roll chances / rolls; z = (wins - expected) / sqrt(variance),
 # roughly within +-2 = normal luck; impossible_losses = losses at k=3 (chance 0%): the model
 # contradicts the data (or the counter started elsewhere).
-RADIANCE_P_WIN = [0.50, 0.50, 0.75, 1.00]
-RADIANCE_LAUNCH = "2024-08-28"  # Genshin 5.0 release (Capturing Radiance); check this date
+# RADIANCE_P_WIN and RADIANCE_LAUNCH (Genshin 5.0, 2024-08-28) live in config.py, shared with luck.py.
 RADIANCE_MODES = ("reset", "decrement")
 
 

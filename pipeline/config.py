@@ -46,6 +46,13 @@ def default_clean_csv(game_key: str) -> Path:
 # Timezone of the `datetime` column in every data_clean*.csv, so both games are comparable.
 DEFAULT_TZ = "Asia/Jakarta"
 
+# --- Capturing Radiance (Genshin Character Event, from version 5.0) -------
+# Community counter model, NOT verified against official sources (see analytics_core.insight_radiance):
+# counter k = lost 50/50s; chance of the featured 5* at the next non-guaranteed 5*: k=0/1: 50%, k=2: 75%, k=3: 100%.
+RADIANCE_LAUNCH = "2024-08-28"          # Genshin 5.0 release; pulls before this date have no Radiance
+RADIANCE_P_WIN = [0.50, 0.50, 0.75, 1.00]
+RADIANCE_LONG_RUN_PCT = 55.17           # long-run win share of the model in "reset" mode
+
 
 @dataclass
 class GameConfig:
@@ -68,6 +75,10 @@ class GameConfig:
     # per banner, consolidated 5* rate per pull in % (pity included). Used by the dashboard's "Actual vs Expected"
     # and "Rolling Efficiency". A banner without an entry (e.g. Beginners) is left out of those two charts.
     expected_rate_5: dict = field(default_factory=dict)
+    # per banner, rate-up chance (%) that replaces `rateup_chance` for pulls ON/AFTER a date:
+    # {banner: [(start_date "YYYY-MM-DD", pct, era label), ...]}. Used for the EXPECTED win rate (Luck Score,
+    # KPI, win-rate markers). Pulls before the first start date keep `rateup_chance`.
+    rateup_eras: dict = field(default_factory=dict)
     # per banner, maximum number of pulls the banner allows (NOT a pity): Beginners banners are capped.
     pull_limit: dict = field(default_factory=dict)
     pity_card_banners: list = field(default_factory=list) # banners shown as pity meters
@@ -102,6 +113,9 @@ GI = GameConfig(
     rateup_chance={
         "Character Event": 50,
         "Weapon Event": 75,
+    },
+    rateup_eras={
+        "Character Event": [(RADIANCE_LAUNCH, RADIANCE_LONG_RUN_PCT, "Radiance (5.0+)")],
     },
     gear_category="weapon",
     gear_label="Weapon",
