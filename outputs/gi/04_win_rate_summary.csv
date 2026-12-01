@@ -1,5 +1,6 @@
-banner_type,rarity,n_decisive,win_rate_pct,baseline_pct
-Character Event,4,301,51.162790697674424,
-Character Event,5,42,57.14285714285714,50.0
-Weapon Event,4,122,72.95081967213115,
-Weapon Event,5,15,60.0,75.0
+banner_type,rarity,era,n_decisive,win_rate_pct,baseline_pct
+Character Event,4,,301,51.162790697674424,
+Character Event,5,Radiance (5.0+),24,54.166666666666664,55.169999999999995
+Character Event,5,before 2024-08-28,18,61.111111111111114,50.0
+Weapon Event,4,,122,72.95081967213115,
+Weapon Event,5,,15,60.0,75.0
