@@ -799,28 +799,37 @@ def insight_pity_distribution(df, cfg, k):
                + soft_note)
     block_label("Cumulative probability (CDF)")
     fig = go.Figure()
-    cdf_notes = []
+    cdf_notes, small = [], []
     for banner in banners:
-        vals = np.sort(five.loc[five["banner_type"] == banner, "pity"].dropna().to_numpy(dtype=float))
-        if len(vals) == 0:
+        res = _km_cdf(df, cfg, str(banner))
+        if res is None:
             continue
-        hard = cfg.hard_pity.get(banner, cfg.default_hard_pity)
-        x = np.concatenate([[0], vals, [max(hard, vals.max())]])
-        y = np.concatenate([[0], np.arange(1, len(vals) + 1) / len(vals) * 100, [100]])
+        x, y = res
+        n = int(five.loc[five["banner_type"].astype(str) == str(banner), "pity"].notna().sum())
+        if n < MIN_5STAR_COMPARE:
+            small.append(str(banner))
         fig.add_trace(go.Scatter(
-            x=x, y=y, mode="lines", name=f"{banner} (n={len(vals)})", line=dict(shape="hv", width=2.4, color=banner_color(cfg, banner)),
+            x=x, y=y, mode="lines", name=f"{banner} (n={n})", opacity=0.45 if n < MIN_5STAR_COMPARE else 1,
+            line=dict(shape="hv", width=2.4, color=banner_color(cfg, banner)),
             hovertemplate=f"{banner}: %{{y:.1f}}% of 5★ by pity %{{x:.0f}}<extra></extra>",
         ))
-        p50, p90 = np.percentile(vals, [50, 90])
-        cdf_notes.append(f"{banner} median <b>{p50:.0f}</b>, 90% by <b>{p90:.0f}</b>")
+
+        def at(level, x=x, y=y):
+            hit = np.flatnonzero(y >= level)
+            return str(int(x[hit[0]])) if len(hit) else "n/a"
+
+        cdf_notes.append(f"{banner} median <b>{at(50)}</b>, 90% by <b>{at(90)}</b>")
     for level in (50, 90):
         fig.add_hline(y=level, line_dash="dot", line_color=TEXT_MUTED,
                       annotation_text=f"{level}%", annotation_font_color=TEXT_MUTED, annotation_position="bottom right")
-    apply_layout(fig, "Empirical CDF: share of 5★ landed by a given pity", "Pity at 5★ (pulls)",
-                 "Cumulative share of 5★ (%)", height=420, legend=True, yaxis_range=[0, 102], hovermode="x unified")
+    apply_layout(fig, "CDF of pity at 5★ (unfinished streak counted)", "Pity at 5★ (pulls)",
+                 "Cumulative share of 5★ (%)", height=420, legend=True, yaxis_range=[0, 102], hovermode="closest")
     show(fig, k, "pity_cdf")
-    chart_note("Read it as: by pull X, Y% of your 5★ had already landed. The steeper the curve, the more consistent the pity. "
-               + " · ".join(cdf_notes) + ".")
+    chart_note("Read it as: by pull X, about Y% of 5★ land. Estimated with Kaplan-Meier, so the streak you are currently on "
+               "counts as 'not landed yet' instead of being dropped, which keeps median and 90% from looking too lucky. "
+               "Values are pulls (the first pull where the curve reaches the level) within the selected date range. "
+               + " · ".join(cdf_notes) + "."
+               + (f" Faded lines have fewer than {MIN_5STAR_COMPARE} 5★: {', '.join(small)}." if small else ""))
 
     data_details(five[["account", "banner_type", "datetime", "item_name", "item_category", "pity", "win_50_50"]]
                 .astype({"banner_type": str}).sort_values(["banner_type", "datetime"]))
@@ -849,28 +858,66 @@ def expected_rate_5(cfg: GameConfig, banner: str):
     return 1.6
 
 
-def _hazard_buckets(df, cfg, banner, size: int = 5):
+def _wilson(ev, n, z: float = 1.96):
+    """95% Wilson score interval in % for `ev` events out of `n` at risk (NaN where n == 0)."""
+    ev, n = np.asarray(ev, dtype=float), np.asarray(n, dtype=float)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        p = ev / n
+        d = 1 + z * z / n
+        c = p + z * z / (2 * n)
+        m = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+        lo, hi = (c - m) / d * 100, (c + m) / d * 100
+    empty = n <= 0
+    return np.where(empty, np.nan, lo), np.where(empty, np.nan, hi)
+
+
+def _hazard_buckets(df, cfg, banner, size: int = 5, anchor: int | None = None, include_hard: bool = False):
     """P(5★ on this pull | no 5★ yet) per bucket of `size` pulls. The unfinished streak of each account
-    counts as at risk but without an event (censored), so late buckets are not biased upwards."""
+    counts as at risk but without an event (censored), so late buckets are not biased upwards.
+
+    anchor        first pull of a bucket (e.g. the soft pity pull), so bucket edges line up with it.
+    include_hard  the hard-pity pull is a guarantee (hazard = 100% by definition), so it is left out
+                  unless it is needed (survival / CDF estimates). A banner whose pull limit is below
+                  hard pity (Beginners) never reaches it, so nothing is dropped there.
+    Returns (table, hard pity). Table columns: lo, hi, mid, width, events, at_risk, hazard, ci_lo, ci_hi (all in %)."""
     hard = cfg.hard_pity.get(banner, cfg.default_hard_pity)
+    reach = pity_reach(cfg, banner)
+    last = reach if (include_hard or reach < hard) else hard - 1
+    if last < 1:
+        return pd.DataFrame(), hard
     b = df[df["banner_type"].astype(str) == banner]
     pity = b.loc[b["is_5star"], "pity"].dropna().astype(int).to_numpy()
-    n = np.arange(1, pity_reach(cfg, banner) + 1)
+    n = np.arange(1, last + 1)
     events = np.array([(pity == i).sum() for i in n])
     at_risk = np.array([(pity >= i).sum() for i in n])
     for _, g in b.groupby("account"):
         cp = current_pity(g, banner, 5)
         if cp:
             at_risk = at_risk + (n <= cp)
-    idx = (n - 1) // size
+    idx = (n - (anchor or 1)) // size
     rows = []
     for j in np.unique(idx):
         m = idx == j
         lo, hi = int(n[m].min()), int(n[m].max())
         ev, risk = int(events[m].sum()), int(at_risk[m].sum())
-        rows.append(dict(banner=banner, lo=lo, hi=hi, mid=(lo + hi) / 2, events=ev, at_risk=risk,
-                         hazard=ev / risk * 100 if risk else np.nan))
+        ci_lo, ci_hi = _wilson(ev, risk)
+        rows.append(dict(banner=banner, lo=lo, hi=hi, mid=(lo + hi) / 2, width=(hi - lo + 1) * 0.92,
+                         events=ev, at_risk=risk, hazard=ev / risk * 100 if risk else np.nan,
+                         ci_lo=float(ci_lo), ci_hi=float(ci_hi)))
     return pd.DataFrame(rows), hard
+
+
+def _km_cdf(df, cfg, banner):
+    """Kaplan-Meier CDF of the pity at which a 5★ lands (in %), counting the unfinished streak as censored.
+    Returns (x, y) on pulls 0..reach, or None when the banner has no 5★."""
+    tbl, _ = _hazard_buckets(df, cfg, banner, size=1, include_hard=True)
+    if tbl.empty or tbl["events"].sum() == 0:
+        return None
+    risk = tbl["at_risk"].to_numpy(dtype=float)
+    h = np.divide(tbl["events"].to_numpy(dtype=float), risk, out=np.zeros_like(risk), where=risk > 0)
+    x = np.concatenate([[0], tbl["lo"].to_numpy()])
+    y = np.concatenate([[0], (1 - np.cumprod(1 - h)) * 100])
+    return x, y
 
 
 def insight_hazard_rate(df, cfg, k):
@@ -884,35 +931,50 @@ def insight_hazard_rate(df, cfg, k):
         return
     all_tables = []
     for col, banner in cols_grid(banners):
-        banner_history = df[df["banner_type"].astype(str).eq(str(banner))]
-        tbl, hard = _hazard_buckets(banner_history, cfg, banner)
+        soft = cfg.soft_pity.get(banner)
+        tbl, hard = _hazard_buckets(df, cfg, banner, anchor=soft)
         if tbl.empty or tbl["at_risk"].sum() == 0:
             continue
         all_tables.append(tbl)
-        soft = cfg.soft_pity.get(banner)
         reach = pity_reach(cfg, banner)
+        solid = tbl["at_risk"] >= LOW_EXPOSURE
+        err_up = (tbl["ci_hi"] - tbl["hazard"]).fillna(0).to_numpy()
+        err_dn = (tbl["hazard"] - tbl["ci_lo"]).fillna(0).to_numpy()
         with col:
             fig = go.Figure(go.Bar(
-                x=tbl["mid"], y=tbl["hazard"], width=4.6,
-                marker=dict(color=banner_color(cfg, banner),
-                            opacity=[0.35 if r < LOW_EXPOSURE else 1 for r in tbl["at_risk"]]),
-                customdata=np.stack([tbl["lo"], tbl["hi"], tbl["events"], tbl["at_risk"]], axis=-1),
-                hovertemplate="Pity %{customdata[0]}–%{customdata[1]}: %{y:.1f}%<br>"
+                x=tbl["mid"], y=tbl["hazard"], width=tbl["width"].to_numpy(),
+                error_y=dict(type="data", symmetric=False, array=err_up, arrayminus=err_dn,
+                             color=TEXT_MUTED, thickness=1, width=2),
+                marker=dict(color=banner_color(cfg, banner), opacity=[1 if s else 0.35 for s in solid]),
+                customdata=np.stack([tbl["lo"], tbl["hi"], tbl["events"], tbl["at_risk"], tbl["ci_lo"], tbl["ci_hi"]], axis=-1),
+                hovertemplate="Pity %{customdata[0]}–%{customdata[1]}: %{y:.1f}% "
+                              "(95% CI %{customdata[4]:.1f}–%{customdata[5]:.1f}%)<br>"
                               "%{customdata[2]} 5★ from %{customdata[3]} pulls at risk<extra></extra>",
             ))
+            exp_rate = expected_rate_5(cfg, banner)
+            if exp_rate:
+                fig.add_hline(y=exp_rate, line_dash="dot", line_color=TEXT_MUTED,
+                              annotation_text=f"avg {exp_rate:g}%", annotation_font_color=TEXT_MUTED,
+                              annotation_position="top left")
             pity_vlines(fig, hard, reach, soft)
-            top = float(np.nanmax(tbl["hazard"])) if tbl["hazard"].notna().any() else 1.0
+            # y-axis follows the buckets with enough exposure; sparse buckets may run off the top
+            src = tbl[solid] if solid.any() else tbl
+            top = float(np.nanmax(src["ci_hi"])) if src["ci_hi"].notna().any() else 1.0
+            top = max(top, exp_rate or 0)
             apply_layout(fig, f"{banner} (n={len(five[five['banner_type'].astype(str) == banner])} 5★)",
                          "Pity", "5★ chance per pull (%)", height=330, bargap=0.05,
-                         yaxis_range=[0, min(100.0, max(top * 1.2, 1.0))])
+                         yaxis_range=[0, min(100.0, max(top * 1.1, 1.0))])
             fig.update_xaxes(range=[0, reach + 3])
             show(fig, k, f"hazard_{banner}")
-    chart_note(f"Each bar = 5★ obtained ÷ pulls that reached that bucket (your current unfinished streak counts as at risk). "
-               f"Before soft pity the official base rate is only about 0.6–0.8%; the climb shows where your 5★ really land. "
-               f"Faded bars have fewer than {LOW_EXPOSURE} pulls at risk, so treat them as noisy.")
+    chart_note("Each bar = 5★ obtained ÷ pulls that reached that bucket (your current unfinished streak counts as at risk); "
+               "whiskers = 95% Wilson interval. Where a banner has soft pity, buckets start at that pull so the edge lines up with it. "
+               "The dotted line is the consolidated average rate: bars sit below it early, then climb through soft pity. "
+               f"Faded bars have fewer than {LOW_EXPOSURE} pulls at risk and may run past the top of the chart, so treat them as noisy. "
+               "The hard-pity pull itself is left out: it is a guarantee, so it is 100% by definition.")
     if all_tables:
         data_details(pd.concat(all_tables, ignore_index=True)
-                    .rename(columns={"lo": "from", "hi": "to", "mid": "mid", "at_risk": "pulls_at_risk", "hazard": "hazard_pct"}))
+                    .rename(columns={"lo": "from", "hi": "to", "at_risk": "pulls_at_risk", "hazard": "hazard_pct"})
+                    .drop(columns=["width"]))
 
 
 def insight_pity_4(df, cfg, k):
