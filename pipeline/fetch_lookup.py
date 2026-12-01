@@ -1,220 +1,183 @@
 """
-config.py
-=========
-Single source of truth for per-game settings AND project paths. Imported by:
-    - pipeline/fetch_lookup.py, preprocess.py               (paths)
-    - pipeline/analytics_core.py                            (charts + Luck Score)
-    - pipeline/sync_gsheet.py                               (Google Sheets)
-    - dashboard.py (project root)                           (Streamlit dashboard)
+fetch_lookup.py
+===============
+Builds the id -> {name, rarity} lookup files that preprocess.py needs
+(merged from the former 01_fetch_gi_lookup.py and 01_fetch_hsr_lookup.py).
 
-Pure standard library on purpose (no pandas / matplotlib), so lightweight
-scripts such as the Google Sheets sync can import it without extra packages.
+Genshin Impact (--game gi)
+    The Paimon.moe export only has item id, timestamp, type and pity per pull, no rarity
+    or name. The reference table is read from Paimon.moe's own source on GitHub
+    (https://github.com/MadeBaruna/paimon-moe: src/data/characters.js, weaponList.js).
+    Output: data/char_full.json, data/weapon_full.json
 
-Project paths (relative to the project root, one level above pipeline/):
-    data/          raw exports, lookup JSON, data_clean*.csv
-    outputs/       gi/ and hsr/  (analytics CSV + PNG)
-    credentials/   secret.toml (git-ignored)
+Honkai: Star Rail (--game hsr)
+    Source: Mar-7th/StarRailRes (index_new/en) on GitHub.
+    Output: data/hsr_char_full.json, data/hsr_lc_full.json
 
-To change a pity value, a rate-up chance or a banner colour, change it here
-and every script follows.
+Run again whenever a new patch adds items that show up as "unmapped" in the output of
+preprocess.py. Requires internet access to raw.githubusercontent.com.
+
+Usage:
+    python -m pipeline fetch                      # both games found in data/
+    python pipeline/fetch_lookup.py --game gi
+    python pipeline/fetch_lookup.py --game hsr --force
 """
 
-from dataclasses import dataclass, field
-from pathlib import Path
+import argparse
+import json
+import re
+import sys
 
-# --- project paths -------------------------------------------------------
-ROOT_DIR = Path(__file__).resolve().parents[1]   # project root (parent of pipeline/)
-DATA_DIR = ROOT_DIR / "data"
-OUTPUT_DIR = ROOT_DIR / "outputs"
-CREDENTIALS_DIR = ROOT_DIR / "credentials"
+if __package__:
+    from .config import DATA_DIR
+    from .utils import fetch_text, finish, get_logger, publish_lookup
+else:
+    from config import DATA_DIR
+    from utils import fetch_text, finish, get_logger, publish_lookup
 
-# Cleaned CSVs written by preprocess.py (GI used to be called data_clean.csv)
-GI_CLEAN = DATA_DIR / "data_clean_gi.csv"
-HSR_CLEAN = DATA_DIR / "data_clean_hsr.csv"
-LEGACY_GI_CLEAN = DATA_DIR / "data_clean.csv"
+log = get_logger("fetch_lookup")
 
+# ---------------------------------------------------------------------------
+# Genshin Impact
+# ---------------------------------------------------------------------------
+GI_REPO_RAW_BASE = "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main"
+GI_SOURCES = {  # output file -> (url, minimum number of items)
+    "char_full.json": (f"{GI_REPO_RAW_BASE}/src/data/characters.js", 50),
+    "weapon_full.json": (f"{GI_REPO_RAW_BASE}/src/data/weaponList.js", 100),
+}
 
-def default_clean_csv(game_key: str) -> Path:
-    """Default CSV of a game; Genshin falls back to the old name data_clean.csv if only that exists."""
-    if game_key.upper() == "HSR":
-        return HSR_CLEAN
-    if not GI_CLEAN.exists() and LEGACY_GI_CLEAN.exists():
-        return LEGACY_GI_CLEAN
-    return GI_CLEAN
-
-
-# Timezone of the `datetime` column in every data_clean*.csv, so both games are comparable.
-DEFAULT_TZ = "Asia/Jakarta"
-
-# --- Capturing Radiance (Genshin Character Event, from version 5.0) -------
-# Community counter model, NOT verified against official sources (see analytics_core.insight_radiance):
-# counter k = lost 50/50s; chance of the featured 5* at the next non-guaranteed 5*: k=0/1: 50%, k=2: 75%, k=3: 100%.
-RADIANCE_LAUNCH = "2024-08-28"          # Genshin 5.0 release; pulls before this date have no Radiance
-RADIANCE_P_WIN = [0.50, 0.50, 0.75, 1.00]
-RADIANCE_LONG_RUN_PCT = 55.17           # long-run win share of the model in "reset" mode
+# The source is a JS object literal, not valid JSON, and the field order of name/id/rarity
+# differs between the two files. So: find every "id: '...'" and read name & rarity only from
+# the same entry (see parse_lookup).
+ID_RE = re.compile(r"id:\s*'([^']+)'")
+NAME_RE = re.compile(r"name:\s*(?:'([^']*)'|\"([^\"]*)\")")
+RARITY_RE = re.compile(r"rarity:\s*'?(\d+)'?")
+# Top-level entries of the JS object, e.g. "  aino: {" or "  'wolfs_gravestone': {" (2-space indent).
+BLOCK_RE = re.compile(r"^ {2}['\"]?[\w$.-]+['\"]?:\s*\{\s*$", re.M)
 
 
-@dataclass
-class GameConfig:
-    # --- identity ---------------------------------------------------------
-    key: str                # "GI" / "HSR"
-    title: str              # "Genshin Impact"
-    pull_word: str          # "Wish" / "Warp"
-    source_label: str       # where the data came from (footer)
-    # --- banners ----------------------------------------------------------
-    banner_order: list
-    banner_colors: dict
-    hard_pity: dict         # per banner, official 5* hard pity
-    rateup_chance: dict     # per banner, official chance (%) that a 5* is the rate-up item
-    gear_category: str      # item_category value of the gear: "weapon" / "light_cone"
-    gear_label: str         # "Weapon" / "Light Cone"
-    default_hard_pity: int = 90
-    # --- dashboard --------------------------------------------------------
-    soft_pity: dict = field(default_factory=dict)         # per banner, pull where 5* rates start to ramp
-    hard_pity_4: int = 10                                 # 4* guarantee
-    # per banner, consolidated 5* rate per pull in % (pity included). Used by the dashboard's "Actual vs Expected"
-    # and "Rolling Efficiency". A banner without an entry (e.g. Beginners) is left out of those two charts.
-    expected_rate_5: dict = field(default_factory=dict)
-    # per banner, rate-up chance (%) that replaces `rateup_chance` for pulls ON/AFTER a date:
-    # {banner: [(start_date "YYYY-MM-DD", pct, era label), ...]}. Used for the EXPECTED win rate (Luck Score,
-    # KPI, win-rate markers). Pulls before the first start date keep `rateup_chance`.
-    rateup_eras: dict = field(default_factory=dict)
-    # per banner, maximum number of pulls the banner allows (NOT a pity): Beginners banners are capped.
-    pull_limit: dict = field(default_factory=dict)
-    pity_card_banners: list = field(default_factory=list) # banners shown as pity meters
-    summary_banners: list = field(default_factory=list)   # [(banner, short label)] for the written summary
-    currency: str = "Primogems"
-    pull_cost: int = 160
-    # --- google sheets ----------------------------------------------------
-    sheet_prefix: str = "GI"
-    sheet_banners: list = field(default_factory=list)     # banners that get a table in the sheet
-    sheet_banner_style: dict = field(default_factory=dict)  # banner -> (icon, title colour)
+def _name_rarity(text: str):
+    name_m = NAME_RE.search(text)
+    name = None
+    if name_m:
+        name = name_m.group(1) if name_m.group(1) is not None else name_m.group(2)
+    rarity_m = RARITY_RE.search(text)
+    return name, (int(rarity_m.group(1)) if rarity_m else None)
 
 
-GI = GameConfig(
-    key="GI",
-    title="Genshin Impact",
-    pull_word="Wish",
-    source_label="Paimon.moe export",
-    banner_order=["Character Event", "Weapon Event", "Standard", "Beginners"],
-    banner_colors={
-        "Character Event": "#D9A441",
-        "Weapon Event": "#5B8FD6",
-        "Standard": "#6BBF7B",
-        "Beginners": "#C9576A",
-    },
-    hard_pity={
-        "Character Event": 90,
-        "Standard": 90,
-        "Weapon Event": 80,   # agreed reference value (was 77 in the old analytics script)
-        # Beginners' Wish has the standard 5* pity rules (90). 20 is its wish limit, see pull_limit below.
-        "Beginners": 90,
-    },
-    rateup_chance={
-        "Character Event": 50,
-        "Weapon Event": 75,
-    },
-    rateup_eras={
-        "Character Event": [(RADIANCE_LAUNCH, RADIANCE_LONG_RUN_PCT, "Radiance (5.0+)")],
-    },
-    gear_category="weapon",
-    gear_label="Weapon",
-    soft_pity={"Character Event": 74, "Standard": 74, "Weapon Event": 63},
-    expected_rate_5={"Character Event": 1.6, "Weapon Event": 1.85, "Standard": 1.6},
-    pull_limit={"Beginners": 20},
-    pity_card_banners=["Character Event", "Weapon Event", "Standard", "Beginners"],
-    summary_banners=[("Character Event", "Character"), ("Weapon Event", "Weapon")],
-    currency="Primogems",
-    sheet_prefix="GI",
-    sheet_banners=["Character Event", "Weapon Event", "Standard", "Beginners"],
-    sheet_banner_style={
-        "Character Event": ("🎯", "#fde7c2"),
-        "Weapon Event": ("⚔️", "#d6e4f7"),
-        "Standard": ("🌌", "#d5efd9"),
-        "Beginners": ("🔰", "#f6d3da"),
-    },
-)
+def parse_lookup(js_text: str) -> dict:
+    """
+    Preferred: split the file into its top-level entries and read id / name / rarity from
+    inside each entry only, so a field can never come from a neighbouring entry. This is used
+    when the number of entries equals the number of `id:` fields. Otherwise (format changed)
+    fall back to the {...} object around each `id:`.
+    """
+    id_count = len(ID_RE.findall(js_text))
+    starts = [m.start() for m in BLOCK_RE.finditer(js_text)]
+    if starts and len(starts) == id_count:
+        result = {}
+        for i, start in enumerate(starts):
+            chunk = js_text[start: starts[i + 1] if i + 1 < len(starts) else len(js_text)]
+            id_m = ID_RE.search(chunk)
+            if id_m:
+                name, rarity = _name_rarity(chunk)
+                result[id_m.group(1)] = {"name": name, "rarity": rarity}
+        if len(result) == id_count:
+            return result
+    return _parse_lookup_window(js_text)
 
-HSR = GameConfig(
-    key="HSR",
-    title="Honkai: Star Rail",
-    pull_word="Warp",
-    source_label="StarRailStation backup",
-    banner_order=[
-        "Character Event",
-        "Light Cone Event",
-        "Collab Character Event",
-        "Collab Light Cone Event",
-        "Standard",
-        "Beginners",
-    ],
-    banner_colors={
-        "Character Event": "#D9A441",
-        "Light Cone Event": "#5B8FD6",
-        "Collab Character Event": "#D6783E",
-        "Collab Light Cone Event": "#3EB5C9",
-        "Standard": "#6BBF7B",
-        "Beginners": "#C9576A",
-    },
-    hard_pity={
-        "Character Event": 90,
-        "Collab Character Event": 90,
-        "Standard": 90,
-        "Light Cone Event": 80,
-        "Collab Light Cone Event": 80,
-        "Beginners": 50,
-    },
-    rateup_chance={
-        "Character Event": 50,
-        "Collab Character Event": 50,
-        "Light Cone Event": 75,
-        "Collab Light Cone Event": 75,
-    },
-    gear_category="light_cone",
-    gear_label="Light Cone",
-    # Soft pity values are community-documented reference values (character 74, light cone 66).
-    soft_pity={
-        "Character Event": 74,
-        "Collab Character Event": 74,
-        "Standard": 74,
-        "Light Cone Event": 66,
-        "Collab Light Cone Event": 66,
-    },
-    # Consolidated rates as commonly published (character 1.6%, light cone 1.87%); collab banners assumed to match.
-    expected_rate_5={
-        "Character Event": 1.6,
-        "Collab Character Event": 1.6,
-        "Light Cone Event": 1.87,
-        "Collab Light Cone Event": 1.87,
-        "Standard": 1.6,
-    },
-    pull_limit={"Beginners": 50},
-    pity_card_banners=[
-        "Character Event",
-        "Light Cone Event",
-        "Collab Character Event",
-        "Collab Light Cone Event",
-        "Standard",
-    ],
-    summary_banners=[("Character Event", "Character"), ("Light Cone Event", "Light Cone")],
-    currency="Stellar Jade",
-    sheet_prefix="HSR",
-    sheet_banners=[
-        "Character Event",
-        "Light Cone Event",
-        "Collab Character Event",
-        "Collab Light Cone Event",
-        "Standard",
-        "Beginners",
-    ],
-    sheet_banner_style={
-        "Character Event": ("🎯", "#fde7c2"),
-        "Light Cone Event": ("🔷", "#d6e4f7"),
-        "Collab Character Event": ("🤝", "#fbd9c4"),
-        "Collab Light Cone Event": ("🧩", "#cdeef3"),
-        "Standard": ("🌌", "#d5efd9"),
-        "Beginners": ("🔰", "#f6d3da"),
-    },
-)
 
-GAMES = {"GI": GI, "HSR": HSR}
+def _enclosing_object(text: str, pos: int):
+    """(start, end) of the innermost {...} that contains `pos`, or None."""
+    depth = 0
+    start = None
+    for i in range(pos - 1, -1, -1):
+        c = text[i]
+        if c == "}":
+            depth += 1
+        elif c == "{":
+            if depth == 0:
+                start = i
+                break
+            depth -= 1
+    if start is None:
+        return None
+    depth = 0
+    for j in range(start, len(text)):
+        if text[j] == "{":
+            depth += 1
+        elif text[j] == "}":
+            depth -= 1
+            if depth == 0:
+                return start, j + 1
+    return None
+
+
+def _parse_lookup_window(js_text: str) -> dict:
+    """Fallback: read name / rarity from the {...} object that holds each `id:` (never from a neighbouring entry)."""
+    result = {}
+    for m in ID_RE.finditer(js_text):
+        bounds = _enclosing_object(js_text, m.start())
+        chunk = js_text[bounds[0]:bounds[1]] if bounds else js_text[m.start(): m.start() + 300]
+        name, rarity = _name_rarity(chunk)
+        result[m.group(1)] = {"name": name, "rarity": rarity}
+    return result
+
+
+def _gi_items(url: str) -> dict:
+    return parse_lookup(fetch_text(url))
+
+
+# ---------------------------------------------------------------------------
+# Honkai: Star Rail
+# ---------------------------------------------------------------------------
+HSR_BASE_URL = "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/index_new/en"
+HSR_SOURCES = {  # output file -> (url, minimum number of items)
+    "hsr_char_full.json": (f"{HSR_BASE_URL}/characters.json", 30),
+    "hsr_lc_full.json": (f"{HSR_BASE_URL}/light_cones.json", 50),
+}
+
+
+def fetch_json(url: str) -> dict:
+    return json.loads(fetch_text(url))
+
+
+def _hsr_items(url: str) -> dict:
+    raw = fetch_json(url)
+    return {str(k): {"name": v.get("name"), "rarity": v.get("rarity")} for k, v in raw.items()}
+
+
+# ---------------------------------------------------------------------------
+GAME_SOURCES = {"gi": (GI_SOURCES, _gi_items), "hsr": (HSR_SOURCES, _hsr_items)}
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="Fetch the Genshin / Star Rail id -> name/rarity lookup.")
+    parser.add_argument("--game", required=True, choices=sorted(GAME_SOURCES), help="gi or hsr")
+    parser.add_argument("--force", action="store_true", help="Write the result even if it fails the sanity checks.")
+    args = parser.parse_args(argv)
+
+    sources, loader = GAME_SOURCES[args.game]
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+    results = {}
+    for filename, (url, min_items) in sources.items():
+        print(f"Fetching {url} ...")
+        out_path = DATA_DIR / filename
+        try:
+            lookup = loader(url)
+        except (ConnectionError, ValueError) as exc:
+            log.error(f"{exc}")
+            results[filename] = "kept" if out_path.exists() else "failed"
+            continue
+        print(f"  -> {len(lookup)} item(s) found")
+        results[filename] = publish_lookup(out_path, lookup, min_items, force=args.force)
+
+    code = finish(results)
+    if code == 0:
+        print(f"\nDone. Next, run: python -m pipeline preprocess --games {args.game}")
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
