@@ -3493,6 +3493,23 @@ main,887284572,60,9,Character Event,301,3100,2026-11-25 17:09:39,emerald_orb,Eme
 main,887284572,60,9,Character Event,301,3101,2026-11-25 17:09:39,bloodtainted_greatsword,Bloodtainted Greatsword,weapon,3,1,,,,2026-11-25,2026-11,False,False,True
 main,887284572,60,9,Character Event,301,3102,2026-11-25 17:09:39,raven_bow,Raven Bow,weapon,3,1,,,,2026-11-25,2026-11,False,False,True
 main,887284572,60,9,Character Event,301,3103,2026-11-27 04:44:55,ferrous_shadow,Ferrous Shadow,weapon,3,1,,,,2026-11-27,2026-11,False,False,True
+main,887284572,60,9,Character Event,301,3104,2026-11-30 19:41:05,magic_guide,Magic Guide,weapon,3,1,,,,2026-11-30,2026-11,False,False,True
+main,887284572,60,9,Character Event,301,3105,2026-11-30 19:41:14,debate_club,Debate Club,weapon,3,1,,,,2026-11-30,2026-11,False,False,True
+main,887284572,60,9,Character Event,301,3106,2026-11-30 19:41:21,harbinger_of_dawn,Harbinger of Dawn,weapon,3,1,,,,2026-11-30,2026-11,False,False,True
+main,887284572,60,9,Character Event,301,3107,2026-11-30 19:45:49,slingshot,Slingshot,weapon,3,1,,,,2026-11-30,2026-11,False,False,True
+main,887284572,60,9,Character Event,301,3108,2026-12-01 04:42:34,illuga,Illuga,character,4,9,2.0,Guaranteed,,2026-12-01,2026-12,False,True,False
+main,887284572,60,9,Character Event,301,3109,2026-12-01 06:28:01,magic_guide,Magic Guide,weapon,3,1,,,,2026-12-01,2026-12,False,False,True
+main,887284572,60,9,Character Event,301,3110,2026-12-01 06:28:09,skyrider_sword,Skyrider Sword,weapon,3,1,,,,2026-12-01,2026-12,False,False,True
+main,887284572,60,9,Character Event,301,3111,2026-12-01 06:28:15,raven_bow,Raven Bow,weapon,3,1,,,,2026-12-01,2026-12,False,False,True
+main,887284572,60,9,Character Event,301,3112,2026-12-01 06:28:24,sharpshooters_oath,Sharpshooter's Oath,weapon,3,1,,,,2026-12-01,2026-12,False,False,True
+main,887284572,60,9,Character Event,301,3113,2026-12-01 06:28:35,black_tassel,Black Tassel,weapon,3,1,,,,2026-12-01,2026-12,False,False,True
+main,887284572,60,9,Character Event,301,3114,2026-12-01 06:28:43,raven_bow,Raven Bow,weapon,3,1,,,,2026-12-01,2026-12,False,False,True
+main,887284572,60,9,Character Event,301,3115,2026-12-01 06:28:55,emerald_orb,Emerald Orb,weapon,3,1,,,,2026-12-01,2026-12,False,False,True
+main,887284572,60,9,Character Event,301,3116,2026-12-01 06:29:04,emerald_orb,Emerald Orb,weapon,3,1,,,,2026-12-01,2026-12,False,False,True
+main,887284572,60,9,Character Event,301,3117,2026-12-01 06:29:15,slingshot,Slingshot,weapon,3,1,,,,2026-12-01,2026-12,False,False,True
+main,887284572,60,9,Character Event,301,3118,2026-12-01 06:29:25,sacrificial_bow,Sacrificial Bow,weapon,4,10,0.0,Lose,,2026-12-01,2026-12,False,True,False
+main,887284572,60,9,Character Event,301,3119,2026-12-01 17:10:10,sharpshooters_oath,Sharpshooter's Oath,weapon,3,1,,,,2026-12-01,2026-12,False,False,True
+main,887284572,60,9,Character Event,301,3120,2026-12-01 17:10:17,debate_club,Debate Club,weapon,3,1,,,,2026-12-01,2026-12,False,False,True
 main,887284572,60,9,Standard,,1,2023-05-26 05:43:22,emerald_orb,Emerald Orb,weapon,3,1,,,True,2023-05-26,2023-05,False,False,True
 main,887284572,60,9,Standard,,2,2023-05-26 05:43:35,skyrider_sword,Skyrider Sword,weapon,3,1,,,True,2023-05-26,2023-05,False,False,True
 main,887284572,60,9,Standard,,3,2023-05-26 05:43:47,bloodtainted_greatsword,Bloodtainted Greatsword,weapon,3,1,,,True,2023-05-26,2023-05,False,False,True
@@ -4323,6 +4340,11 @@ main,887284572,60,9,Standard,200,827,2026-11-23 08:40:45,magic_guide,Magic Guide
 main,887284572,60,9,Standard,200,828,2026-11-25 20:44:12,sharpshooters_oath,Sharpshooter's Oath,weapon,3,1,,,,2026-11-25,2026-11,False,False,True
 main,887284572,60,9,Standard,200,829,2026-11-25 20:44:21,black_tassel,Black Tassel,weapon,3,1,,,,2026-11-25,2026-11,False,False,True
 main,887284572,60,9,Standard,200,830,2026-11-27 04:44:17,sacrificial_greatsword,Sacrificial Greatsword,weapon,4,9,,,,2026-11-27,2026-11,False,True,False
+main,887284572,60,9,Standard,200,831,2026-12-01 04:41:52,bloodtainted_greatsword,Bloodtainted Greatsword,weapon,3,1,,,,2026-12-01,2026-12,False,False,True
+main,887284572,60,9,Standard,200,832,2026-12-01 04:41:59,ferrous_shadow,Ferrous Shadow,weapon,3,1,,,,2026-12-01,2026-12,False,False,True
+main,887284572,60,9,Standard,200,833,2026-12-01 04:42:05,magic_guide,Magic Guide,weapon,3,1,,,,2026-12-01,2026-12,False,False,True
+main,887284572,60,9,Standard,200,834,2026-12-01 04:42:14,harbinger_of_dawn,Harbinger of Dawn,weapon,3,1,,,,2026-12-01,2026-12,False,False,True
+main,887284572,60,9,Standard,200,835,2026-12-01 04:42:25,harbinger_of_dawn,Harbinger of Dawn,weapon,3,1,,,,2026-12-01,2026-12,False,False,True
 main,887284572,60,9,Weapon Event,,1,2023-09-03 01:39:26,ferrous_shadow,Ferrous Shadow,weapon,3,1,,,True,2023-09-03,2023-09,False,False,True
 main,887284572,60,9,Weapon Event,,2,2023-09-03 01:39:36,harbinger_of_dawn,Harbinger of Dawn,weapon,3,1,,,True,2023-09-03,2023-09,False,False,True
 main,887284572,60,9,Weapon Event,,3,2023-09-03 01:39:45,harbinger_of_dawn,Harbinger of Dawn,weapon,3,1,,,True,2023-09-03,2023-09,False,False,True

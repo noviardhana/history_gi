@@ -1,7 +1,7 @@
 banner_type,rarity,win_50_50,count
-Character Event,4,Guaranteed,111
+Character Event,4,Guaranteed,112
 Character Event,4,Lose,112
-Character Event,4,Win,94
+Character Event,4,Win,96
 Character Event,5,Guaranteed,10
 Character Event,5,Lose,11
 Character Event,5,Win,17
