@@ -3510,6 +3510,16 @@ main,887284572,60,9,Character Event,301,3117,2026-12-01 06:29:15,slingshot,Sling
 main,887284572,60,9,Character Event,301,3118,2026-12-01 06:29:25,sacrificial_bow,Sacrificial Bow,weapon,4,10,0.0,Lose,,2026-12-01,2026-12,False,True,False
 main,887284572,60,9,Character Event,301,3119,2026-12-01 17:10:10,sharpshooters_oath,Sharpshooter's Oath,weapon,3,1,,,,2026-12-01,2026-12,False,False,True
 main,887284572,60,9,Character Event,301,3120,2026-12-01 17:10:17,debate_club,Debate Club,weapon,3,1,,,,2026-12-01,2026-12,False,False,True
+main,887284572,60,9,Character Event,301,3121,2026-12-08 04:48:10,thrilling_tales_of_dragon_slayers,Thrilling Tales of Dragon Slayers,weapon,3,1,,,,2026-12-08,2026-12,False,False,True
+main,887284572,60,9,Character Event,301,3122,2026-12-08 04:49:14,slingshot,Slingshot,weapon,3,1,,,,2026-12-08,2026-12,False,False,True
+main,887284572,60,9,Character Event,301,3123,2026-12-08 04:49:23,emerald_orb,Emerald Orb,weapon,3,1,,,,2026-12-08,2026-12,False,False,True
+main,887284572,60,9,Character Event,301,3124,2026-12-08 04:49:34,bloodtainted_greatsword,Bloodtainted Greatsword,weapon,3,1,,,,2026-12-08,2026-12,False,False,True
+main,887284572,60,9,Character Event,301,3125,2026-12-08 04:49:41,emerald_orb,Emerald Orb,weapon,3,1,,,,2026-12-08,2026-12,False,False,True
+main,887284572,60,9,Character Event,301,3126,2026-12-08 04:49:48,emerald_orb,Emerald Orb,weapon,3,1,,,,2026-12-08,2026-12,False,False,True
+main,887284572,60,9,Character Event,301,3127,2026-12-08 04:49:54,emerald_orb,Emerald Orb,weapon,3,1,,,,2026-12-08,2026-12,False,False,True
+main,887284572,60,9,Character Event,301,3128,2026-12-08 04:50:01,aino,Aino,character,4,10,2.0,Guaranteed,,2026-12-08,2026-12,False,True,False
+main,887284572,60,9,Character Event,301,3129,2026-12-08 04:50:30,raven_bow,Raven Bow,weapon,3,1,,,,2026-12-08,2026-12,False,False,True
+main,887284572,60,9,Character Event,301,3130,2026-12-08 04:50:34,black_tassel,Black Tassel,weapon,3,1,,,,2026-12-08,2026-12,False,False,True
 main,887284572,60,9,Standard,,1,2023-05-26 05:43:22,emerald_orb,Emerald Orb,weapon,3,1,,,True,2023-05-26,2023-05,False,False,True
 main,887284572,60,9,Standard,,2,2023-05-26 05:43:35,skyrider_sword,Skyrider Sword,weapon,3,1,,,True,2023-05-26,2023-05,False,False,True
 main,887284572,60,9,Standard,,3,2023-05-26 05:43:47,bloodtainted_greatsword,Bloodtainted Greatsword,weapon,3,1,,,True,2023-05-26,2023-05,False,False,True

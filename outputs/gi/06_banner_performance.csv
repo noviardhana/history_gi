@@ -1,5 +1,5 @@
 banner_type,total_pull,pull_5star,pull_4star,raw_pulls_per_5star,pull_per_5star,expected_pull_per_5star,rate_5star_pct,win_rate_5star_pct,baseline_5star_pct
-Character Event,3427,57,445,60.1,57.0,62.5,1.66,57.14,52.95
+Character Event,3437,57,446,60.3,57.0,62.5,1.66,57.14,52.95
 Weapon Event,1049,21,155,50.0,50.0,54.1,2.0,60.0,75.0
 Standard,879,15,106,58.6,55.7,62.5,1.71,,
 Beginners,40,0,4,,,,0.0,,

@@ -1,10 +1,10 @@
 banner_type,rarity,era,win_50_50,count
 Character Event,4,,Guaranteed,112
-Character Event,4,,Lose,112
-Character Event,4,,Win,96
+Character Event,4,,Lose,113
+Character Event,4,,Win,101
 Character Event,5,,Guaranteed,10
 Character Event,5,,Lose,11
-Character Event,5,,Win,17
+Character Event,5,,Win,18
 Collab Character Event,4,,Win,26
 Collab Character Event,5,,Guaranteed,1
 Collab Character Event,5,,Lose,1
