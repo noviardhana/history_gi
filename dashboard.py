@@ -243,7 +243,7 @@ html_md(f"""
 def show(fig, k: str, name: str):
     """Render a Plotly figure and a short English guide, with a unique chart key."""
     st.plotly_chart(fig, key=f"{k}_{name}", **STRETCH)
-    html_md(f'<div class="gx-chart-guide"><b>What it shows:</b> {html.escape(chart_meaning(name))}</div>')
+    st.caption("What it shows", help=chart_meaning(name))
 
 
 def show_df(data, **kwargs):
@@ -1260,13 +1260,15 @@ def _top_items_chart(sub, k, category: str, label: str, rarity_label: str, name:
     fig = go.Figure(go.Bar(y=top["item_name"], x=top["times_obtained"], orientation="h",
                            marker_color=[RARITY_COLORS.get(r, "#999999") for r in top["rarity"]],
                            text=top["times_obtained"], textposition="outside"))
-    apply_layout(fig, f"Top {label}s ({rarity_label})", "Times obtained", label, height=480)
-    fig.update_yaxes(autorange="reversed")
+    apply_layout(fig, f"Top {label}s ({rarity_label})", height=80 + 34 * len(top))
+    fig.update_yaxes(autorange="reversed", showgrid=False)
+    fig.update_xaxes(visible=False, range=[0, top["times_obtained"].max() * 1.12])
+    fig.update_traces(cliponaxis=False)
     st.plotly_chart(fig, key=f"{k}_{name}", **STRETCH)
-    html_md(f'<div class="gx-chart-guide"><b>What it shows:</b> {html.escape(chart_meaning(f"top_{category}"))}</div>')
+    st.caption("What it shows", help=chart_meaning(f"top_{category}"))
     t = top.iloc[0]
     chart_note(f"Most frequent: <b>{html.escape(str(t['item_name']))}</b> ({int(t['times_obtained'])}x). "
-               f"Top {top_n} shown.")
+               f"Showing {len(top)} item(s).")
 
 
 def insight_top_items(df, cfg, k, top_n: int = 10):
@@ -1274,6 +1276,8 @@ def insight_top_items(df, cfg, k, top_n: int = 10):
     df = account_filter(df, k, "top_items")
     # One row per rarity so the Character and gear charts stay aligned.
     for rarity in (5, 4):
+        html_md(f'<div style="color:{RARITY_COLORS[rarity]};font-weight:750;font-size:1.05rem;'
+                f'border-bottom:2px solid {RARITY_COLORS[rarity]};padding-bottom:0.25rem;margin:0.8rem 0 0.5rem;">{rarity}★</div>')
         col1, col2 = st.columns(2)
         for col, category, label in ((col1, "character", "Character"), (col2, cfg.gear_category, cfg.gear_label)):
             with col:
@@ -1630,14 +1634,17 @@ def render_game(cfg: GameConfig, path: Path):
                 with sub_tab:
                     view(pity_history if view is insight_hazard_rate else display_df, cfg, k)
 
-    st.download_button(
-        label=f"Download filtered {cfg.key} data (CSV)",
-        data=display_df.to_csv(index=False),
-        file_name=f"{k}_gacha_data_{date_range[0]}_{date_range[1]}.csv",
-        mime="text/csv",
-        key=f"{k}_download",
-        **STRETCH,
-    )
+    _, download_col = st.columns([4, 1])
+    with download_col:
+        st.download_button(
+            label="⬇ CSV",
+            data=display_df.to_csv(index=False),
+            file_name=f"{k}_gacha_data_{date_range[0]}_{date_range[1]}.csv",
+            mime="text/csv",
+            key=f"{k}_download",
+            help=f"Download filtered {cfg.key} data",
+            **STRETCH,
+        )
 
 
 # ============================================================================
