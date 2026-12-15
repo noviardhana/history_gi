@@ -1251,27 +1251,34 @@ def insight_win_lose(df, cfg, k):
     data_details(summary.astype({"banner_type": str}))
 
 
+def _top_items_chart(sub, k, category: str, label: str, rarity_label: str, name: str, top_n: int):
+    if sub.empty:
+        st.info(f"No {rarity_label} {label.lower()}s in the current selection.")
+        return
+    top = (sub.groupby(["item_name", "rarity"]).size().reset_index(name="times_obtained")
+           .sort_values(["times_obtained", "rarity", "item_name"], ascending=[False, False, True]).head(top_n))
+    fig = go.Figure(go.Bar(y=top["item_name"], x=top["times_obtained"], orientation="h",
+                           marker_color=[RARITY_COLORS.get(r, "#999999") for r in top["rarity"]],
+                           text=top["times_obtained"], textposition="outside"))
+    apply_layout(fig, f"Top {label}s ({rarity_label})", "Times obtained", label, height=480)
+    fig.update_yaxes(autorange="reversed")
+    st.plotly_chart(fig, key=f"{k}_{name}", **STRETCH)
+    html_md(f'<div class="gx-chart-guide"><b>What it shows:</b> {html.escape(chart_meaning(f"top_{category}"))}</div>')
+    t = top.iloc[0]
+    chart_note(f"Most frequent: <b>{html.escape(str(t['item_name']))}</b> ({int(t['times_obtained'])}x). "
+               f"Top {top_n} shown.")
+
+
 def insight_top_items(df, cfg, k, top_n: int = 10):
     section_header(f"Top Character & {cfg.gear_label}", "Most frequently obtained 4★ and 5★ items")
     df = account_filter(df, k, "top_items")
-    col1, col2 = st.columns(2)
-    for col, category, label in ((col1, "character", "Character"), (col2, cfg.gear_category, cfg.gear_label)):
-        with col:
-            sub = df[(df["item_category"] == category) & (df["rarity"] >= 4)]
-            if sub.empty:
-                st.info(f"No 4★ or 5★ {label.lower()}s in the current selection.")
-                continue
-            top = (sub.groupby(["item_name", "rarity"]).size().reset_index(name="times_obtained")
-                   .sort_values(["times_obtained", "rarity", "item_name"], ascending=[False, False, True]).head(top_n))
-            fig = go.Figure(go.Bar(y=top["item_name"], x=top["times_obtained"], orientation="h",
-                                   marker_color=[RARITY_COLORS.get(r, "#999999") for r in top["rarity"]],
-                                   text=top["times_obtained"], textposition="outside"))
-            apply_layout(fig, f"Top {label}s (4★ & 5★)", "Times obtained", label, height=480)
-            fig.update_yaxes(autorange="reversed")
-            show(fig, k, f"top_{category}")
-            t = top.iloc[0]
-            chart_note(f"Most frequent: <b>{html.escape(str(t['item_name']))}</b> ({int(t['times_obtained'])}x). "
-                       f"Bar colour = rarity (gold 5★, purple 4★); top {top_n} shown.")
+    # One row per rarity so the Character and gear charts stay aligned.
+    for rarity in (5, 4):
+        col1, col2 = st.columns(2)
+        for col, category, label in ((col1, "character", "Character"), (col2, cfg.gear_category, cfg.gear_label)):
+            with col:
+                sub = df[(df["item_category"] == category) & (df["rarity"] == rarity)]
+                _top_items_chart(sub, k, category, label, f"{rarity}★", f"top_{category}_{rarity}", top_n)
 
 
 def insight_banner_performance(df, cfg, k):
