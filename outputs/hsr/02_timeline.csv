@@ -1,7 +1,21 @@
 year_month,banner_type,pull_count
-2024-10,Character Event,7
-2024-10,Light Cone Event,3
-2024-10,Standard,8
+2024-05,Beginners,50
+2024-05,Character Event,202
+2024-05,Standard,102
+2024-06,Character Event,199
+2024-06,Light Cone Event,12
+2024-06,Standard,53
+2024-07,Character Event,46
+2024-07,Light Cone Event,25
+2024-07,Standard,22
+2024-08,Character Event,25
+2024-08,Light Cone Event,18
+2024-08,Standard,30
+2024-09,Character Event,152
+2024-09,Standard,21
+2024-10,Character Event,51
+2024-10,Light Cone Event,5
+2024-10,Standard,19
 2024-11,Character Event,113
 2024-11,Light Cone Event,17
 2024-11,Standard,29
@@ -82,5 +96,5 @@ year_month,banner_type,pull_count
 2026-11,Character Event,145
 2026-11,Light Cone Event,30
 2026-11,Standard,29
-2026-12,Character Event,56
-2026-12,Standard,15
+2026-12,Character Event,73
+2026-12,Standard,16
