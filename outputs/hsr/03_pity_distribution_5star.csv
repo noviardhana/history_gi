@@ -1,29 +1,29 @@
 account,banner_type,datetime,item_name,item_category,pity,win_50_50
-Default,Beginners,2024-05-10 01:01:13,Clara,character,50.0,
-Default,Standard,2024-05-12 11:28:48,Bronya,character,34.0,
-Default,Character Event,2024-05-12 18:15:55,Robin,character,61.0,
-Default,Character Event,2024-05-21 20:14:28,Topaz & Numby,character,45.0,
-Default,Character Event,2024-05-21 21:07:24,Robin,character,2.0,
-Default,Character Event,2024-05-21 22:27:55,Topaz & Numby,character,2.0,
-Default,Character Event,2024-05-30 10:31:47,Welt,character,80.0,
-Default,Standard,2024-06-02 10:41:52,Clara,character,80.0,
-Default,Character Event,2024-06-04 09:59:01,Fu Xuan,character,37.0,
-Default,Character Event,2024-06-06 21:03:57,Fu Xuan,character,14.0,
-Default,Character Event,2024-06-19 15:13:23,Gepard,character,39.0,
-Default,Character Event,2024-06-22 03:16:19,Ruan Mei,character,81.0,
-Default,Character Event,2024-06-23 05:04:18,Firefly,character,10.0,
-Default,Character Event,2024-07-31 11:38:54,Clara,character,74.0,
-Default,Standard,2024-08-09 07:52:22,Time Waits for No One,light_cone,77.0,
-Default,Character Event,2024-08-24 19:20:49,Sparkle,character,22.0,
-Default,Light Cone Event,2024-08-31 15:34:21,But the Battle Isn't Over,light_cone,54.0,
-Default,Character Event,2024-09-10 11:10:45,Himeko,character,75.0,
-Default,Character Event,2024-09-30 07:32:18,Feixiao,character,78.0,
+Default,Beginners,2024-05-10 02:01:13,Clara,character,50.0,
+Default,Standard,2024-05-12 12:28:48,Bronya,character,34.0,
+Default,Character Event,2024-05-12 19:15:55,Robin,character,61.0,Win
+Default,Character Event,2024-05-21 21:14:28,Topaz & Numby,character,45.0,Win
+Default,Character Event,2024-05-21 22:07:24,Robin,character,2.0,Win
+Default,Character Event,2024-05-21 23:27:55,Topaz & Numby,character,2.0,Win
+Default,Character Event,2024-05-30 11:31:47,Welt,character,80.0,Lose
+Default,Standard,2024-06-02 11:41:52,Clara,character,80.0,
+Default,Character Event,2024-06-04 10:59:01,Fu Xuan,character,37.0,Guaranteed
+Default,Character Event,2024-06-06 22:03:57,Fu Xuan,character,14.0,Win
+Default,Character Event,2024-06-19 16:13:23,Gepard,character,39.0,Lose
+Default,Character Event,2024-06-22 04:16:19,Ruan Mei,character,81.0,Guaranteed
+Default,Character Event,2024-06-23 06:04:18,Firefly,character,10.0,Win
+Default,Character Event,2024-07-31 12:38:54,Clara,character,74.0,Lose
+Default,Standard,2024-08-09 08:52:22,Time Waits for No One,light_cone,77.0,
+Default,Character Event,2024-08-24 20:20:49,Sparkle,character,22.0,Guaranteed
+Default,Light Cone Event,2024-08-31 16:34:21,But the Battle Isn't Over,light_cone,54.0,Lose
+Default,Character Event,2024-09-10 12:10:45,Himeko,character,75.0,Lose
+Default,Character Event,2024-09-30 08:32:18,Feixiao,character,78.0,Guaranteed
 Default,Character Event,2024-11-13 12:12:30,Himeko,character,81.0,Lose
 Default,Standard,2024-11-14 04:32:48,Welt,character,78.0,
 Default,Character Event,2024-11-17 03:44:56,Acheron,character,78.0,Guaranteed
 Default,Character Event,2024-12-11 06:12:59,Sunday,character,61.0,Win
 Default,Character Event,2025-01-16 11:39:59,The Herta,character,82.0,Win
-Default,Light Cone Event,2025-01-18 19:27:12,Into the Unreachable Veil,light_cone,69.0,Win
+Default,Light Cone Event,2025-01-18 19:27:12,Into the Unreachable Veil,light_cone,69.0,Guaranteed
 Default,Light Cone Event,2025-02-08 06:46:45,But the Battle Isn't Over,light_cone,10.0,Lose
 Default,Character Event,2025-02-26 11:24:26,Tribbie,character,61.0,Win
 Default,Character Event,2025-03-22 03:13:00,Huohuo,character,33.0,Win
