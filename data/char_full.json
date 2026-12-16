@@ -23,6 +23,10 @@
     "name": "Amber",
     "rarity": 4
   },
+  "anastasya": {
+    "name": "Anastasya",
+    "rarity": 5
+  },
   "arataki_itto": {
     "name": "Arataki Itto",
     "rarity": 5
@@ -94,6 +98,10 @@
   "dahlia": {
     "name": "Dahlia",
     "rarity": 4
+  },
+  "danica": {
+    "name": "Danica",
+    "rarity": 5
   },
   "dehya": {
     "name": "Dehya",

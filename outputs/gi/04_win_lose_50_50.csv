@@ -1,8 +1,8 @@
 banner_type,rarity,era,win_50_50,count
-Character Event,4,,Guaranteed,145
-Character Event,4,,Lose,147
-Character Event,4,,Win,154
-Character Event,5,Radiance (5.0+),Guaranteed,9
+Character Event,4,,Guaranteed,147
+Character Event,4,,Lose,148
+Character Event,4,,Win,155
+Character Event,5,Radiance (5.0+),Guaranteed,10
 Character Event,5,Radiance (5.0+),Lose,11
 Character Event,5,Radiance (5.0+),Win,13
 Character Event,5,before 2024-08-28,Guaranteed,6

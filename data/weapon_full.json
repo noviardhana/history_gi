@@ -1022,5 +1022,17 @@
   "starsealed_edict": {
     "name": "Starsealed Edict",
     "rarity": 5
+  },
+  "silverdawn": {
+    "name": "Silverdawn",
+    "rarity": 5
+  },
+  "torrents_of_spring": {
+    "name": "Torrents of Spring",
+    "rarity": 5
+  },
+  "blazing_lionfang": {
+    "name": "Blazing Lionfang",
+    "rarity": 4
   }
 }
