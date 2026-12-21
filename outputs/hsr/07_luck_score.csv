@@ -1,3 +1,3 @@
 account,avg_pity_luck,win_rate_5star_pct,expected_win_rate_pct,win_rate_luck,luck_score,n_5star,n_decisive,small_sample
-Default,53.5,66.0,56.4,61.0,56.5,75,47,False
 second,49.5,57.1,50.0,57.1,52.5,13,7,False
+Default,53.5,56.8,56.8,50.0,52.1,75,44,False

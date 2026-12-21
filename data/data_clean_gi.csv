@@ -3554,6 +3554,26 @@ main,887284572,60,9,Character Event,400,3149,2026-12-16 10:33:35,bloodtainted_gr
 main,887284572,60,9,Character Event,400,3150,2026-12-16 10:33:42,bloodtainted_greatsword,Bloodtainted Greatsword,weapon,3,1,,,,2026-12-16,2026-12,False,False,True
 main,887284572,60,9,Character Event,400,3151,2026-12-16 11:50:04,alyosha,Alyosha,character,4,3,2.0,Guaranteed,,2026-12-16,2026-12,False,True,False
 main,887284572,60,9,Character Event,400,3152,2026-12-16 11:50:23,magic_guide,Magic Guide,weapon,3,1,,,,2026-12-16,2026-12,False,False,True
+main,887284572,60,9,Character Event,400,3153,2026-12-17 04:37:37,black_tassel,Black Tassel,weapon,3,1,,,,2026-12-17,2026-12,False,False,True
+main,887284572,60,9,Character Event,301,3154,2026-12-18 05:48:11,ferrous_shadow,Ferrous Shadow,weapon,3,1,,,,2026-12-18,2026-12,False,False,True
+main,887284572,60,9,Character Event,400,3155,2026-12-18 05:48:20,black_tassel,Black Tassel,weapon,3,1,,,,2026-12-18,2026-12,False,False,True
+main,887284572,60,9,Character Event,400,3156,2026-12-18 05:48:26,ferrous_shadow,Ferrous Shadow,weapon,3,1,,,,2026-12-18,2026-12,False,False,True
+main,887284572,60,9,Character Event,400,3157,2026-12-18 05:48:31,raven_bow,Raven Bow,weapon,3,1,,,,2026-12-18,2026-12,False,False,True
+main,887284572,60,9,Character Event,400,3158,2026-12-18 05:48:37,cool_steel,Cool Steel,weapon,3,1,,,,2026-12-18,2026-12,False,False,True
+main,887284572,60,9,Character Event,400,3159,2026-12-18 05:48:44,skyrider_sword,Skyrider Sword,weapon,3,1,,,,2026-12-18,2026-12,False,False,True
+main,887284572,60,9,Character Event,400,3160,2026-12-18 05:48:50,alyosha,Alyosha,character,4,9,1.0,Win,,2026-12-18,2026-12,False,True,False
+main,887284572,60,9,Character Event,400,3161,2026-12-18 05:48:59,skyrider_sword,Skyrider Sword,weapon,3,1,,,,2026-12-18,2026-12,False,False,True
+main,887284572,60,9,Character Event,400,3162,2026-12-18 05:49:14,ferrous_shadow,Ferrous Shadow,weapon,3,1,,,,2026-12-18,2026-12,False,False,True
+main,887284572,60,9,Character Event,400,3163,2026-12-18 06:01:21,ferrous_shadow,Ferrous Shadow,weapon,3,1,,,,2026-12-18,2026-12,False,False,True
+main,887284572,60,9,Character Event,400,3164,2026-12-19 01:53:34,skyrider_sword,Skyrider Sword,weapon,3,1,,,,2026-12-19,2026-12,False,False,True
+main,887284572,60,9,Character Event,400,3165,2026-12-19 05:30:08,thrilling_tales_of_dragon_slayers,Thrilling Tales of Dragon Slayers,weapon,3,1,,,,2026-12-19,2026-12,False,False,True
+main,887284572,60,9,Character Event,400,3166,2026-12-19 14:55:57,black_tassel,Black Tassel,weapon,3,1,,,,2026-12-19,2026-12,False,False,True
+main,887284572,60,9,Character Event,400,3167,2026-12-20 04:09:45,harbinger_of_dawn,Harbinger of Dawn,weapon,3,1,,,,2026-12-20,2026-12,False,False,True
+main,887284572,60,9,Character Event,400,3168,2026-12-21 04:07:19,magic_guide,Magic Guide,weapon,3,1,,,,2026-12-21,2026-12,False,False,True
+main,887284572,60,9,Character Event,400,3169,2026-12-21 05:03:44,sacrificial_greatsword,Sacrificial Greatsword,weapon,4,9,0.0,Lose,,2026-12-21,2026-12,False,True,False
+main,887284572,60,9,Character Event,400,3170,2026-12-21 05:32:36,black_tassel,Black Tassel,weapon,3,1,,,,2026-12-21,2026-12,False,False,True
+main,887284572,60,9,Character Event,400,3171,2026-12-22 05:58:59,bloodtainted_greatsword,Bloodtainted Greatsword,weapon,3,1,,,,2026-12-22,2026-12,False,False,True
+main,887284572,60,9,Character Event,400,3172,2026-12-22 06:22:02,slingshot,Slingshot,weapon,3,1,,,,2026-12-22,2026-12,False,False,True
 main,887284572,60,9,Standard,,1,2023-05-26 05:43:22,emerald_orb,Emerald Orb,weapon,3,1,,,True,2023-05-26,2023-05,False,False,True
 main,887284572,60,9,Standard,,2,2023-05-26 05:43:35,skyrider_sword,Skyrider Sword,weapon,3,1,,,True,2023-05-26,2023-05,False,False,True
 main,887284572,60,9,Standard,,3,2023-05-26 05:43:47,bloodtainted_greatsword,Bloodtainted Greatsword,weapon,3,1,,,True,2023-05-26,2023-05,False,False,True
@@ -4393,6 +4413,7 @@ main,887284572,60,9,Standard,200,836,2026-12-16 10:32:21,ferrous_shadow,Ferrous 
 main,887284572,60,9,Standard,200,837,2026-12-16 10:32:30,bloodtainted_greatsword,Bloodtainted Greatsword,weapon,3,1,,,,2026-12-16,2026-12,False,False,True
 main,887284572,60,9,Standard,200,838,2026-12-16 10:32:35,slingshot,Slingshot,weapon,3,1,,,,2026-12-16,2026-12,False,False,True
 main,887284572,60,9,Standard,200,839,2026-12-16 11:55:58,debate_club,Debate Club,weapon,3,1,,,,2026-12-16,2026-12,False,False,True
+main,887284572,60,9,Standard,200,840,2026-12-21 05:32:17,yun_jin,Yun Jin,character,4,10,,,,2026-12-21,2026-12,False,True,False
 main,887284572,60,9,Weapon Event,,1,2023-09-03 01:39:26,ferrous_shadow,Ferrous Shadow,weapon,3,1,,,True,2023-09-03,2023-09,False,False,True
 main,887284572,60,9,Weapon Event,,2,2023-09-03 01:39:36,harbinger_of_dawn,Harbinger of Dawn,weapon,3,1,,,True,2023-09-03,2023-09,False,False,True
 main,887284572,60,9,Weapon Event,,3,2023-09-03 01:39:45,harbinger_of_dawn,Harbinger of Dawn,weapon,3,1,,,True,2023-09-03,2023-09,False,False,True

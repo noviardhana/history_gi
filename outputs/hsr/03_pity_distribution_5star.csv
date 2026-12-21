@@ -1,17 +1,17 @@
 account,banner_type,datetime,item_name,item_category,pity,win_50_50
 Default,Beginners,2024-05-10 02:01:13,Clara,character,50.0,
 Default,Standard,2024-05-12 12:28:48,Bronya,character,34.0,
-Default,Character Event,2024-05-12 19:15:55,Robin,character,61.0,Win
-Default,Character Event,2024-05-21 21:14:28,Topaz & Numby,character,45.0,Win
-Default,Character Event,2024-05-21 22:07:24,Robin,character,2.0,Win
-Default,Character Event,2024-05-21 23:27:55,Topaz & Numby,character,2.0,Win
+Default,Character Event,2024-05-12 19:15:55,Robin,character,61.0,Lose
+Default,Character Event,2024-05-21 21:14:28,Topaz & Numby,character,45.0,Guaranteed
+Default,Character Event,2024-05-21 22:07:24,Robin,character,2.0,Lose
+Default,Character Event,2024-05-21 23:27:55,Topaz & Numby,character,2.0,Guaranteed
 Default,Character Event,2024-05-30 11:31:47,Welt,character,80.0,Lose
 Default,Standard,2024-06-02 11:41:52,Clara,character,80.0,
 Default,Character Event,2024-06-04 10:59:01,Fu Xuan,character,37.0,Guaranteed
-Default,Character Event,2024-06-06 22:03:57,Fu Xuan,character,14.0,Win
-Default,Character Event,2024-06-19 16:13:23,Gepard,character,39.0,Lose
-Default,Character Event,2024-06-22 04:16:19,Ruan Mei,character,81.0,Guaranteed
-Default,Character Event,2024-06-23 06:04:18,Firefly,character,10.0,Win
+Default,Character Event,2024-06-06 22:03:57,Fu Xuan,character,14.0,Lose
+Default,Character Event,2024-06-19 16:13:23,Gepard,character,39.0,Guaranteed
+Default,Character Event,2024-06-22 04:16:19,Ruan Mei,character,81.0,Lose
+Default,Character Event,2024-06-23 06:04:18,Firefly,character,10.0,Guaranteed
 Default,Character Event,2024-07-31 12:38:54,Clara,character,74.0,Lose
 Default,Standard,2024-08-09 08:52:22,Time Waits for No One,light_cone,77.0,
 Default,Character Event,2024-08-24 20:20:49,Sparkle,character,22.0,Guaranteed
