@@ -146,7 +146,7 @@ html_md(f"""
     }}
 
     .stApp {{ background: {BG_APP}; }}
-    .block-container {{ max-width: 1440px; padding: 1.25rem 1.75rem 2.25rem; }}
+    .block-container {{ max-width: 1440px; padding: 3rem 1.75rem 2.25rem; }}
     #MainMenu, footer {{ visibility: hidden; }}
     header[data-testid="stHeader"] {{ background: transparent; }}
     [data-testid="stSidebar"] {{ background: {BG_SIDEBAR}; border-right: 1px solid {DIVIDER}; }}
@@ -159,20 +159,12 @@ html_md(f"""
     .gx-side-section {{ color: {TEXT_MUTED}; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin: 0.3rem 0 0.55rem; }}
     [data-testid="stSidebar"] [data-testid="stRadio"] label p {{ color: {TEXT_SECONDARY}; font-weight: 600; }}
 
-    .gx-appbar {{ display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: 0.2rem 0 0.9rem; margin-bottom: 0.25rem; border-bottom: 1px solid {DIVIDER}; }}
-    .gx-app-kicker {{ color: {ACCENT_TEAL}; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }}
-    .gx-app-title {{ color: {TEXT_PRIMARY}; font-family: {FONT_DISPLAY}; font-size: 1.5rem; font-weight: 750; letter-spacing: -0.03em; line-height: 1.2; margin-top: 0.2rem; }}
-    .gx-app-subtitle {{ color: {TEXT_MUTED}; font-size: 0.82rem; margin-top: 0.25rem; }}
-    .gx-app-status {{ color: {TEXT_SECONDARY}; font-size: 0.66rem; font-weight: 650; border: 1px solid {DIVIDER}; background: #121e2f; border-radius: 6px; padding: 0.32rem 0.55rem; white-space: nowrap; }}
+    .gx-hero {{ display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem; background: {BG_CARD}; border: 1px solid {DIVIDER}; border-left: 3px solid {ACCENT_TEAL}; border-radius: 10px; padding: 0.8rem 1.1rem; margin: 0 0 0.4rem; }}
+    .gx-hero-eyebrow {{ font-size: 0.65rem; font-weight: 700; letter-spacing: 0.11em; color: {ACCENT_TEAL}; text-transform: uppercase; margin-bottom: 0.25rem; }}
+    .gx-hero-title {{ font-size: 1.45rem; font-weight: 750; color: {TEXT_PRIMARY}; line-height: 1.15; }}
+    .gx-chip {{ display: inline-block; background: {BG_CARD_ALT}; border: 1px solid {DIVIDER}; color: {TEXT_SECONDARY}; font-size: 0.72rem; padding: 0.35rem 0.65rem; border-radius: 6px; }}
 
-    .gx-hero {{ background: {BG_CARD}; border: 1px solid {DIVIDER}; border-left: 3px solid {ACCENT_TEAL}; border-radius: 10px; padding: 1.05rem 1.25rem; margin: 0.55rem 0 1.15rem; }}
-    .gx-hero-eyebrow {{ font-size: 0.65rem; font-weight: 700; letter-spacing: 0.11em; color: {ACCENT_TEAL}; text-transform: uppercase; margin-bottom: 0.4rem; }}
-    .gx-hero-title {{ font-size: 1.65rem; font-weight: 750; color: {TEXT_PRIMARY}; line-height: 1.15; }}
-    .gx-hero-subtitle {{ color: {TEXT_SECONDARY}; font-size: 0.84rem; margin-top: 0.35rem; }}
-    .gx-hero-chips {{ margin-top: 0.8rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }}
-    .gx-chip {{ display: inline-block; background: {BG_CARD_ALT}; border: 1px solid {DIVIDER}; color: {TEXT_SECONDARY}; font-size: 0.68rem; padding: 0.3rem 0.55rem; border-radius: 6px; }}
-
-    .st-key-gi_filter_panel, .st-key-hsr_filter_panel {{ background: {BG_CARD}; border: 1px solid {DIVIDER}; border-radius: 10px; padding: 0.55rem 0.85rem 0.25rem; margin: 0.55rem 0 1.15rem; }}
+    .st-key-gi_filter_panel, .st-key-hsr_filter_panel {{ background: {BG_CARD}; border: 1px solid {DIVIDER}; border-radius: 10px; padding: 0.55rem 0.85rem 0.25rem; margin: 0 0 0.9rem; }}
     [data-testid="stWidgetLabel"] p {{ color: {TEXT_SECONDARY}; font-size: 0.76rem; font-weight: 600; }}
     [data-baseweb="select"] > div {{ background: #121e2f; border-color: {DIVIDER}; border-radius: 7px; }}
     [data-baseweb="tag"] {{ background: #1d3a43; border: 1px solid #315765; color: #bce8df; }}
@@ -197,9 +189,9 @@ html_md(f"""
     .pity-bar-track {{ height: 5px; border-radius: 999px; background: #26374c; overflow: hidden; margin-top: 0.45rem; }}
     .pity-bar-fill {{ height: 100%; border-radius: 999px; }}
 
-    .kpi-card {{ background: {BG_CARD}; border: 1px solid {DIVIDER}; border-radius: 9px; padding: 0.85rem 0.95rem; min-height: 100px; margin-bottom: 0.6rem; }}
+    .kpi-card {{ background: {BG_CARD}; border: 1px solid {DIVIDER}; border-radius: 9px; padding: 0.85rem 0.95rem; height: 118px; margin-bottom: 0.6rem; overflow: auto; }}
     .kpi-label {{ color: {TEXT_MUTED}; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; }}
-    .kpi-value {{ font-family: {FONT_MONO}; font-weight: 700; margin: 0.5rem 0 0.25rem; line-height: 1.2; overflow-wrap: anywhere; }}
+    .kpi-value {{ font-family: {FONT_MONO}; font-weight: 700; margin: 0.5rem 0 0.25rem; min-height: 2rem; display: flex; align-items: center; line-height: 1.2; overflow-wrap: anywhere; }}
     .kpi-sub {{ color: {TEXT_SECONDARY}; font-size: 0.69rem; line-height: 1.4; }}
     .gx-badge {{ display: inline-flex; align-items: center; font-size: 0.65rem; font-weight: 700; padding: 0.18rem 0.42rem; border-radius: 5px; margin-right: 0.22rem; }}
     .summary-list {{ color: {TEXT_SECONDARY}; font-size: 0.82rem; line-height: 1.7; padding-left: 1.05rem; margin: 0; }}
@@ -230,7 +222,7 @@ html_md(f"""
     [data-testid="stCaptionContainer"] {{ color: {TEXT_MUTED}; }}
     .gx-footer {{ text-align: center; color: {TEXT_MUTED}; font-size: 0.68rem; padding: 1rem 0 0.3rem; border-top: 1px solid {DIVIDER}; margin-top: 1.8rem; }}
 
-    @media (max-width: 900px) {{ .block-container {{ padding: 1rem 1rem 1.8rem; }} .gx-hero {{ padding: 0.95rem 1rem; }} .gx-appbar {{ align-items: flex-start; flex-direction: column; }} }}
+    @media (max-width: 900px) {{ .block-container {{ padding: 1rem 1rem 1.8rem; }} .gx-hero {{ padding: 0.95rem 1rem; }} }}
     @media (max-width: 600px) {{ .block-container {{ padding: 0.75rem 0.6rem 1.35rem; }} .gx-chip {{ font-size: 0.63rem; }} .gx-section {{ gap: 0.3rem; }} .gx-section-subtitle {{ width: 100%; margin-left: 0; }} }}
     </style>
     """)
@@ -439,14 +431,14 @@ def build_summary_stats(df: pd.DataFrame, cfg: GameConfig) -> dict:
 # ============================================================================
 # Overview blocks
 # ============================================================================
-def render_hero(cfg: GameConfig, title: str, subtitle: str, chips: list):
-    chips_html = "".join(f'<span class="gx-chip">{html.escape(str(c))}</span>' for c in chips)
+def render_hero(cfg: GameConfig, title: str, period: str):
     html_md(f"""
         <div class="gx-hero">
-            <div class="gx-hero-eyebrow">{cfg.title} · {cfg.pull_word} Analytics</div>
-            <div class="gx-hero-title">{html.escape(title)}</div>
-            <div class="gx-hero-subtitle">{html.escape(subtitle)}</div>
-            <div class="gx-hero-chips">{chips_html}</div>
+            <div>
+                <div class="gx-hero-eyebrow">{cfg.title} · {cfg.pull_word} Analytics</div>
+                <div class="gx-hero-title">{html.escape(title)}</div>
+            </div>
+            <span class="gx-chip">{html.escape(period)}</span>
         </div>
         """)
 
@@ -1571,28 +1563,18 @@ def render_game(cfg: GameConfig, path: Path):
 
     single = display_df["account"].nunique() == 1
     stats = build_summary_stats(display_df, cfg)
-    wr = f"{stats['win_rate']:.0f}% 5★ rate-up win rate" if stats["win_rate"] is not None else "no rate-up data"
     render_hero(
         cfg,
-        title=str(scope) if scope != "All accounts" else "All Accounts",
-        subtitle=("Single-account " if scope != "All accounts" else f"Combined view across {display_df['account'].nunique()} accounts · ")
-        + f"{cfg.pull_word.lower()} history and pity tracking",
-        chips=[
-            f"{date_range[0]} → {date_range[1]}",
-            f"{int(display_df['is_5star'].sum()):,} five-star",
-            f"{len(display_df):,} {plural_lc(cfg.pull_word)}",
-            wr,
-        ],
+        title=str(scope) if scope != "All accounts" else f"All Accounts ({display_df['account'].nunique()})",
+        period=f"{date_range[0]:%d %b %Y} – {date_range[1]:%d %b %Y}",
     )
 
     block_label("Overview")
-    st.caption("Key metrics: pull volume, number of 5★ items, average pity, win rate, and latest 5★ result.")
     render_key_parameters(cfg, stats)
 
     block_label("Banner Pity Meters")
-    st.caption("Pity is the number of pulls since the last item of the corresponding rarity was obtained, for each banner.")
+    st.caption("Pity is the number of pulls since the last item of the corresponding rarity was obtained, for each banner. Current pity uses the full available history for the selected account(s) and banner(s), not the date range.")
     render_pity_section(scope_df, cfg)
-    st.caption("Current pity uses the full available history for the selected account(s) and banner(s), not the date range. Historical charts follow the active date filters.")
 
     block_label("Summary")
     st.caption("The automatic summary highlights the data period, rate-up outcomes, banner efficiency, monthly activity, and current pity.")
@@ -1680,13 +1662,6 @@ def main():
     )
     st.sidebar.markdown("---")
     st.sidebar.caption("Each game is analysed independently. Filters apply only to the selected game.")
-
-    html_md('<div class="gx-appbar">'
-        '<div><div class="gx-app-kicker">Analytics workspace</div>'
-        '<div class="gx-app-title">Gacha Analytics</div>'
-        '<div class="gx-app-subtitle">Account activity, banner efficiency, and pull outcomes.</div></div>'
-        '<div class="gx-app-status">PERSONAL WORKSPACE</div>'
-        '</div>')
 
     render_game(GAMES[game], paths[game])
 
