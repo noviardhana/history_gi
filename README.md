@@ -75,7 +75,7 @@ streamlit run dashboard.py                # http://localhost:8501
 | `python -m pipeline all --dry-run` | print what would run |
 | `python -m pipeline preprocess --games gi` | one stage (`fetch`, `preprocess`, `analytics`, `sync`) and/or one game |
 
-Games are detected from the files in `data/`. CI runs the Python version in `runtime.txt` (3.11).
+Games are detected from the files in `data/`. CI runs the Python version in `runtime.txt` (3.13).
 
 ## Outputs
 
