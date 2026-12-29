@@ -1,5 +1,5 @@
 banner_type,count,mean,median,min,max,std
-Character Event,53,59.91,74.0,2.0,82.0,24.17
+Character Event,54,59.87,73.5,2.0,82.0,23.94
 Light Cone Event,14,50.5,68.0,6.0,73.0,26.79
 Collab Character Event,4,47.75,54.5,3.0,79.0,34.71
 Collab Light Cone Event,1,66.0,66.0,66.0,66.0,
