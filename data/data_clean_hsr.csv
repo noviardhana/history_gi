@@ -3653,6 +3653,8 @@ hsr,Default,1,Light Cone Event,3142,704,2026-11-24 03:17:29,20023,Sneering,light
 hsr,Default,1,Light Cone Event,3142,705,2026-11-24 03:35:01,20012,Meshing Cogs,light_cone,3,,3,66,0.0,,False,1795464600000062799,2026-11-24,2026-11,False,False,True
 hsr,Default,1,Light Cone Event,3142,706,2026-11-24 12:26:48,20005,Chorus,light_cone,3,,4,67,0.0,,False,1795497000000058399,2026-11-24,2026-11,False,False,True
 hsr,Default,1,Light Cone Event,3142,707,2026-11-24 12:44:35,23065,"Upon the First Echo of ""Aha""",light_cone,5,68.0,5,68,2.0,Win,False,1795497000000099899,2026-11-24,2026-11,True,False,False
+hsr,Default,1,Light Cone Event,3151,708,2026-12-30 04:18:53,20008,Fine Fruit,light_cone,3,,6,1,0.0,,False,1798578600000023599,2026-12-30,2026-12,False,False,True
+hsr,Default,1,Light Cone Event,3151,709,2026-12-30 04:18:58,20023,Sneering,light_cone,3,,7,2,0.0,,False,1798578600000023699,2026-12-30,2026-12,False,False,True
 hsr,Default,1,Standard,1001,1,2024-05-09 21:57:03,1009,Asta,character,4,1.0,1,1,0.0,,False,1715263800000000199,2024-05-09,2024-05,False,True,False
 hsr,Default,1,Standard,1001,2,2024-05-10 03:17:42,20006,Data Bank,light_cone,3,,1,2,0.0,,False,1715285400000000199,2024-05-10,2024-05,False,False,True
 hsr,Default,1,Standard,1001,3,2024-05-10 03:17:42,20016,Mutual Demise,light_cone,3,,2,3,0.0,,False,1715285400000000299,2024-05-10,2024-05,False,False,True
