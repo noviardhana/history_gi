@@ -1,7 +1,7 @@
 banner_type,total_pull,pull_5star,pull_4star,raw_pulls_per_5star,pull_per_5star,expected_pull_per_5star,rate_5star_pct,win_rate_5star_pct,baseline_5star_pct
-Character Event,3275,54,421,60.6,59.9,62.5,1.65,51.35,50.0
-Light Cone Event,725,14,105,51.8,50.5,53.5,1.93,72.73,75.0
+Character Event,3291,54,423,60.9,59.9,62.5,1.64,62.5,50.0
+Light Cone Event,733,14,106,52.4,50.5,53.5,1.91,72.73,75.0
 Collab Character Event,192,4,26,48.0,47.8,62.5,2.08,66.67,50.0
 Collab Light Cone Event,66,1,11,66.0,66.0,53.5,1.52,100.0,75.0
-Standard,981,16,125,61.3,57.5,62.5,1.63,,
+Standard,987,16,126,61.7,57.5,62.5,1.62,,
 Beginners,100,2,12,50.0,50.0,,2.0,,
